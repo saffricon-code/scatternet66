@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Scatternet66</title>
+<meta name="claude:search" content="Scatternet66: a website or file is locked, cut into pieces and spread over several places. Type its code and the pieces come together and open. Switch places off to see it still work, scatter something new, and carry pieces inside old photos. Navy and lime, with a map of places around a centre. Like a hidden, self-repairing backup for websites.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,900&family=Archivo:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0a2a54;--deep:#061c3a;--up:#12396d;--line:#2d568d;--ink:#eef4fc;--soft:#b3c7e2;--lime:#a6e22e;--onlime:#0b2408;--warn:#ffcf70}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Fraunces,Georgia,serif;line-height:1.05;margin:0;text-wrap:balance}h1{font-size:clamp(33px,8.6vw,50px);font-weight:900}h2{font-size:26px}p{margin:0}
+button,.btn{font:700 16px/1.2 Archivo,system-ui,sans-serif;min-height:46px;padding:10px 18px;border:0;border-radius:12px;background:var(--lime);color:var(--onlime);cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+.quiet{background:var(--up)!important;color:var(--ink)!important}button:disabled{opacity:.5}
+input,textarea,select{font:16px/1.45 Archivo,system-ui,sans-serif;width:100%;min-height:48px;padding:11px 14px;border:2px solid var(--line);border-radius:12px;background:var(--deep);color:var(--ink)}input::placeholder,textarea::placeholder{color:#8fa9cb}label{font-weight:600}
+:focus-visible{outline:3px solid var(--lime);outline-offset:2px}.wrap{max-width:760px;margin:0 auto;padding-inline:18px}.soft{color:var(--soft)}.small{font-size:14px}.say{min-height:24px;font-weight:600;color:var(--warn)}.say.good{color:var(--lime)}
+.pick{position:relative;overflow:hidden}.pick input{position:absolute;inset:0;opacity:0;cursor:pointer}.pick:focus-within{outline:3px solid var(--lime);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<main id="home">
+<style>
+.hero{padding-block:22px 30px;display:grid;gap:14px}.hero>p{font-size:18px;color:var(--soft)}
+#map{position:relative;height:300px;max-width:520px;width:100%;margin:0 auto}#map svg{position:absolute;inset:0;width:100%;height:100%}
+#core{position:absolute;left:50%;top:50%;width:112px;height:84px;margin:-42px 0 0 -56px;border:2px dashed var(--line);border-radius:14px;display:grid;place-items:center;text-align:center;font-weight:700;font-size:14px;line-height:1.2;color:var(--soft);transition:.4s}#core.whole{border:2px solid var(--lime);background:var(--lime);color:var(--onlime)}
+.place{position:absolute;transform:translate(-50%,-50%);min-height:56px;width:128px;padding:6px 8px;flex-direction:column;gap:2px;background:var(--up);color:var(--ink);border:2px solid var(--line);font-size:14px;overflow-wrap:anywhere}.place small{font-weight:400;font-size:13px;color:var(--soft)}.place.has{border-color:var(--lime)}.place[aria-pressed=false]{background:var(--deep);border-style:dashed;color:#8fa9cb}
+.bit{position:absolute;width:20px;height:20px;margin:-10px;border-radius:5px;background:var(--lime);transition:left .8s cubic-bezier(.3,.7,.2,1),top .8s cubic-bezier(.3,.7,.2,1)}
+#callform{display:grid;gap:10px}#code{background:#fff;color:#0a2a54;border-color:var(--lime);min-height:60px;font-weight:700;font-size:17px;text-transform:uppercase}#code::placeholder{text-transform:none;font-weight:400;color:#6b7f9b}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1 1 150px}
+</style>
+<div class="wrap hero">
+<h1>Scattered over the net. Whole when you call.</h1>
+<p>The site is locked, cut up and spread. The places can’t read what they carry.</p>
+<div id="map"><svg aria-hidden="true"></svg><div id="core" role="status">Not called yet</div></div>
+<p class="small soft">Tap a place to switch it off, as if it went down, then call again.</p>
+<form id="callform"><label for="code">Code</label><input id="code" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Type or paste the code"><div class="row"><button id="call">Call it together</button><button type="button" class="quiet" id="try" hidden>Try the example</button></div><div class="say" id="callsay" role="status"></div></form>
+</div>
+<style>
+.band{background:var(--deep);padding-block:28px 32px}.sec{padding-block:30px 34px}.stack{display:grid;gap:14px;margin-top:14px}
+#out{background:var(--lime);color:var(--onlime);border-radius:16px;padding:18px;display:grid;gap:12px;margin-top:18px}#outcode{font:700 clamp(18px,5.2vw,25px)/1.25 Archivo,system-ui;overflow-wrap:anywhere}#out button{background:var(--onlime);color:#fff}#outlist{display:grid;gap:8px}#outlist div{display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px solid #0b240844;padding-top:8px}
+#mine li,#placelist li{padding:8px 0;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:10px;align-items:center;overflow-wrap:anywhere}ul{list-style:none;margin:0;padding:0}li button{min-height:44px;padding:6px 12px;font-size:14px;flex:none}
+</style>
+<section class="band"><div class="wrap"><h2>Pieces you keep yourself</h2><p class="soft" style="margin-top:8px">Pieces can sit on your phone, in your cloud or inside old photos. Choose them here and they join the call.</p>
+<div class="stack"><span class="btn quiet pick">Choose pieces or old photos<input type="file" id="hold" multiple aria-label="Choose pieces or old photos"></span><ul id="mine"></ul><div class="say" id="holdsay" role="status"></div></div></div></section>
+<section class="sec"><div class="wrap"><h2>Scatter something new</h2><p class="soft" style="margin-top:8px">A website as a zip, photos, documents or just words.</p>
+<form id="scatter" class="stack">
+<div><label for="name">Name</label><input id="name" autocomplete="off" placeholder="Family photos"></div>
+<span class="btn quiet pick"><span id="picksay">Choose files or a zip</span><input type="file" id="files" multiple aria-label="Choose files or a zip"></span>
+<div><label for="words">Words to include, if you like</label><textarea id="words" rows="3"></textarea></div>
+<div><label for="spread">Spread</label><select id="spread"><option value="3,2">3 pieces, any 2 rebuild it</option><option value="5,3" selected>5 pieces, any 3 rebuild it</option><option value="7,4">7 pieces, any 4 rebuild it</option></select></div>
+<div><span class="btn quiet pick" style="width:100%"><span id="carrysay">Hide the pieces in old photos (optional)</span><input type="file" id="carry" multiple accept="image/jpeg,image/png" aria-label="Choose old photos to carry the pieces"></span><p class="small soft" style="margin-top:6px">The photos still open as normal. Move them as files or through cloud storage. WhatsApp and photo apps shrink pictures, and that destroys the piece.</p></div>
+<button id="go">Lock and scatter</button><div class="say" id="scsay" role="status"></div></form>
+<div id="out" hidden><b>Your code</b><span id="outcode"></span><div class="row"><button id="outcopy">Copy code</button><button id="outtest">Test it now</button></div><p class="small">Write the code down. Without it, nobody can open this again, you included.</p><div id="outlist"></div><p class="small">Put each piece in a different place. Keep the code away from the pieces.</p></div>
+</div></section>
+<section class="band"><div class="wrap"><h2>Places</h2><p class="soft" style="margin-top:8px" id="placesay"></p><ul id="placelist" style="margin-top:12px"></ul>
+<form id="addplace" class="stack" hidden><label for="url">Add a place of your own</label><input id="url" inputmode="url" autocomplete="off" autocapitalize="off" placeholder="https://mysite.com/nomad/"><button class="quiet">Add place</button><div class="say" id="urlsay" role="status"></div></form></div></section>
+<footer class="wrap small soft" style="padding-block:20px 28px">© 2026. Property of BJ Engelbrecht. All rights reserved.</footer>
+</main>
+<style>
+#view{height:100dvh;display:flex;flex-direction:column}#bar{display:flex;gap:8px;padding:7px 8px;align-items:center}#bar div{flex:1;background:var(--deep);border-radius:12px;padding:6px 12px;font-size:14px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#stage{flex:1;position:relative;margin:0 8px 8px;border-radius:14px;overflow:hidden;background:#fff}#stage iframe{position:absolute;inset:0;width:100%;height:100%;border:0}#leave{position:absolute;inset:auto 8px 8px;background:var(--bg);border-radius:12px;padding:12px;display:grid;gap:10px;overflow-wrap:anywhere;max-height:70%;overflow:auto}#leave a{color:var(--lime)}
+</style>
+<section id="view" hidden><div id="bar"><button class="quiet" id="back">Back</button><div><b id="aname"></b><br><span class="soft" id="apath"></span></div><button class="quiet" id="saveall">Files</button></div><div id="stage"><iframe id="site" title="The site, put back together" sandbox="allow-scripts allow-forms"></iframe><div id="leave" hidden></div></div></section>
+<script>// Nomad pieces: cuts sealed bytes into n pieces so that any k of them rebuild the whole. Each piece is 1/k of the size.
+// It works on sealed data only, so whoever moves or repairs pieces never needs the code. Used by the page and by hop.mjs.
+globalThis.RS = (() => {
+  const E = new Uint8Array(512), L = new Uint8Array(256);
+  for (let i = 0, x = 1; i < 255; i++) { E[i] = E[i + 255] = x; L[x] = i; x ^= x << 1; if (x & 256) x ^= 0x11b; }
+  const mul = (a, b) => a && b ? E[L[a] + L[b]] : 0, inv = a => E[255 - L[a]];
+  const table = c => Uint8Array.from({ length: 256 }, (_, v) => mul(c, v));
+  const addInto = (out, src, c) => { if (!c) return; const t = table(c); for (let i = 0; i < src.length; i++) out[i] ^= t[src[i]]; };
+  function cut(data, n, k) {
+    const r = Math.ceil(data.length / k), rows = Array.from({ length: k }, (_, j) => data.subarray(j * r, (j + 1) * r));
+    return Array.from({ length: n }, (_, p) => { const o = new Uint8Array(r); let c = 1; for (const row of rows) { addInto(o, row, c); c = mul(c, p + 1); } return o; });
+  }
+  function join(got, k, len) { // got: [[p, bytes], ...]
+    got = got.slice(0, k); if (got.length < k) throw new Error('too few pieces');
+    const m = got.map(([p], i) => { const row = []; let c = 1; for (let j = 0; j < k; j++) { row.push(c); c = mul(c, p + 1); } for (let j = 0; j < k; j++) row.push(+(i === j)); return row; });
+    for (let c = 0; c < k; c++) {
+      const s = m.findIndex((r, i) => i >= c && r[c]); [m[c], m[s]] = [m[s], m[c]];
+      const v = inv(m[c][c]); m[c] = m[c].map(x => mul(x, v));
+      for (let i = 0; i < k; i++) if (i !== c && m[i][c]) { const f = m[i][c]; m[i] = m[i].map((x, j) => x ^ mul(f, m[c][j])); }
+    }
+    const r = got[0][1].length, out = new Uint8Array(r * k);
+    for (let j = 0; j < k; j++) got.forEach(([, b], i) => addInto(out.subarray(j * r, (j + 1) * r), b, m[j][k + i]));
+    return out.subarray(0, len);
+  }
+  const sha = async b => [...new Uint8Array(await crypto.subtle.digest('SHA-256', b))].map(x => x.toString(16).padStart(2, '0')).join('');
+  const b64 = u => { let s = ''; for (let i = 0; i < u.length; i += 32768) s += String.fromCharCode(...u.subarray(i, i + 32768)); return btoa(s); };
+  const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+  async function make(id, data, n, k) { const c = cut(data, n, k), h = await Promise.all(c.map(sha)); return c.map((b, p) => ({ nomad: 1, id, p, n, k, len: data.length, h, b: b64(b) })); }
+  // Returns the piece's bytes if it is well formed and unaltered, or null.
+  async function check(j) {
+    try {
+      if (j?.nomad !== 1 || !/^[0-9a-f]{32}$/.test(j.id) || !(Number.isInteger(j.p) && j.p >= 0 && j.p < j.n && j.n <= 20 && j.k >= 1 && j.k <= j.n) || j.h?.length !== j.n) return null;
+      const b = unb64(j.b); return b.length === Math.ceil(j.len / j.k) && await sha(b) === j.h[j.p] ? b : null;
+    } catch { return null; }
+  }
+  const file = j => `${j.id}.${j.p}.json`, group = j => [j.id, j.n, j.k, j.len, ...j.h].join('|');
+  return { cut, join, make, check, file, group, b64, unb64, sha };
+})();
+</script><script>// Aiinnernet engine: makes site codes, seals a site under its code, opens it again, and draws its pages.
+const AIN = (() => {
+  const A = '0123456789ABCDEFGHJKMNPQRSTVWXYZ', te = new TextEncoder(), td = new TextDecoder();
+  const cleanHost = s => { s = String(s || '').trim().toLowerCase().replace(/^[a-z]+:\/\//, '').replace(/^www\./, '').split(/[/?#\s]/)[0]; return /^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(s) ? s : ''; };
+  const slug = h => h.split('.')[0].toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 14) || 'SITE';
+  const b64 = u => { let s = ''; for (let i = 0; i < u.length; i += 32768) s += String.fromCharCode(...u.subarray(i, i + 32768)); return btoa(s); };
+  const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+  const pipe = async (u, t) => new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(t)).arrayBuffer());
+
+  function newCode(host) {
+    const r = crypto.getRandomValues(new Uint8Array(16)), s = [...r].map(x => A[x & 31]).join('');
+    return slug(host) + '-' + s.match(/.{4}/g).join('-');
+  }
+  // Accepts lower case, spaces and missing dashes, and O/0 or I/L/1 mix-ups in the random part.
+  function parseCode(t) {
+    const s = String(t || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+    if (s.length < 17) return null;
+    const k = s.slice(-16).replace(/O/g, '0').replace(/[IL]/g, '1');
+    if ([...k].some(c => !A.includes(c))) return null;
+    return s.slice(0, -16) + '-' + k.match(/.{4}/g).join('-');
+  }
+  // The whole code, site name included, gives both the place the site is kept and the key that opens it.
+  async function derive(code) {
+    const k = await crypto.subtle.importKey('raw', te.encode(code), 'PBKDF2', false, ['deriveBits']);
+    const b = new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: te.encode('aiinnernet-code-v1'), iterations: 200000 }, k, 384));
+    return { id: [...b.subarray(0, 16)].map(x => x.toString(16).padStart(2, '0')).join(''), key: await crypto.subtle.importKey('raw', b.subarray(16), 'AES-GCM', false, ['encrypt', 'decrypt']) };
+  }
+  // site = {host, name, made, files: Map(path -> {mime, bytes}), remote: Map(url -> {mime, bytes})}
+  async function seal(site, code) {
+    const { id, key } = await derive(code), parts = []; let off = 0;
+    const list = m => [...m].map(([p, f]) => { parts.push(f.bytes); const r = [p, f.mime, off, f.bytes.length]; off += f.bytes.length; return r; });
+    const head = te.encode(JSON.stringify({ v: 1, host: site.host, name: site.name, made: site.made, files: list(site.files), remote: list(site.remote || new Map()) }));
+    const len = new Uint8Array(4); new DataView(len.buffer).setUint32(0, head.length);
+    const raw = new Uint8Array(await new Blob([len, head, ...parts]).arrayBuffer());
+    const z = await pipe(raw, new CompressionStream('gzip')), iv = crypto.getRandomValues(new Uint8Array(12));
+    const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv, additionalData: te.encode(id) }, key, z));
+    return { id, iv: b64(iv), body: ct };
+  }
+  async function unseal(box, code) {
+    const { id, key } = await derive(code);
+    const z = new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(box.iv), additionalData: te.encode(id) }, key, box.body));
+    const raw = await pipe(z, new DecompressionStream('gzip')), n = new DataView(raw.buffer).getUint32(0);
+    const h = JSON.parse(td.decode(raw.subarray(4, 4 + n))), at = 4 + n;
+    const map = l => new Map(l.map(([p, mime, o, len]) => [p, { mime, bytes: raw.subarray(at + o, at + o + len) }]));
+    return { host: h.host, name: h.name, made: h.made, files: map(h.files), remote: map(h.remote) };
+  }
+
+  // ---- reading the files a person picks ----
+  const MIME = { html: 'text/html', htm: 'text/html', css: 'text/css', js: 'text/javascript', mjs: 'text/javascript', json: 'application/json', txt: 'text/plain', md: 'text/plain', xml: 'application/xml', svg: 'image/svg+xml', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'image/gif', webp: 'image/webp', avif: 'image/avif', ico: 'image/x-icon', woff: 'font/woff', woff2: 'font/woff2', ttf: 'font/ttf', otf: 'font/otf', mp4: 'video/mp4', webm: 'video/webm', mp3: 'audio/mpeg', pdf: 'application/pdf', csv: 'text/csv', webmanifest: 'application/json' };
+  const ext = p => (p.split('/').pop().match(/\.([a-z0-9]+)$/i) || [])[1]?.toLowerCase() || '';
+  const mimeOf = p => MIME[ext(p)] || '';
+  const isPage = p => /\.html?$/i.test(p);
+  async function unzip(buf) {
+    const d = new DataView(buf), u = new Uint8Array(buf), out = []; let e = buf.byteLength - 22;
+    while (e >= 0 && d.getUint32(e, true) !== 0x06054b50) e--;
+    if (e < 0) throw new Error('not a zip');
+    let p = d.getUint32(e + 16, true); const n = d.getUint16(e + 10, true); let total = 0;
+    for (let i = 0; i < n; i++) {
+      if (d.getUint32(p, true) !== 0x02014b50) break;
+      const m = d.getUint16(p + 10, true), cs = d.getUint32(p + 20, true), us = d.getUint32(p + 24, true), nl = d.getUint16(p + 28, true), xl = d.getUint16(p + 30, true), cl = d.getUint16(p + 32, true), lo = d.getUint32(p + 42, true);
+      const name = td.decode(u.subarray(p + 46, p + 46 + nl)); p += 46 + nl + xl + cl;
+      if (name.endsWith('/') || name.startsWith('__MACOSX')) continue;
+      if ((total += us) > 6e7) throw new Error('too big');
+      const s = lo + 30 + d.getUint16(lo + 26, true) + d.getUint16(lo + 28, true), c = u.subarray(s, s + cs);
+      out.push([name, m === 8 ? await pipe(c, new DecompressionStream('deflate-raw')) : c.slice()]);
+    }
+    return out;
+  }
+  // Turns picked files into a site, leaving out server files, keys and anything unknown.
+  function sort(raw) {
+    raw = raw.map(([p, b]) => [p.replace(/\\/g, '/').replace(/^\.?\//, ''), b]);
+    const home = raw.map(r => r[0]).filter(p => /(^|\/)index\.html?$/i.test(p)).sort((a, b) => a.split('/').length - b.split('/').length)[0] || raw.map(r => r[0]).filter(isPage)[0];
+    if (!home) return { files: new Map(), left: raw.map(r => r[0]), warn: new Map() };
+    const root = home.includes('/') ? home.slice(0, home.lastIndexOf('/') + 1) : '';
+    const files = new Map(), left = [], warn = new Map();
+    for (const [p, bytes] of raw) {
+      const q = p.startsWith(root) ? p.slice(root.length) : null;
+      if (q === null || /(^|\/)(\.|node_modules\/)/.test(q) || !mimeOf(q) || /passw|credential|secret|private[-_ ]?key/i.test(q)) { left.push(p); continue; }
+      files.set(q, { mime: mimeOf(q), bytes });
+      if (/^text\/(html|plain|javascript)|json/.test(mimeOf(q))) {
+        const t = td.decode(bytes);
+        if (/\bconfidential\b|not (be )?(copied|shared|distributed)/i.test(t)) warn.set(q, 'Mentions something confidential');
+        else if (/\b(password|passwd|pin|api[_-]?key|secret)\b\s*[:=]\s*["'][^"'\s]{4,}["']/i.test(t)) warn.set(q, 'May hold a password or PIN');
+      }
+    }
+    return { files, left, warn };
+  }
+
+  // ---- drawing a page from the sealed files ----
+  const dec = f => td.decode(f.bytes);
+  const dataUri = f => `data:${f.mime};base64,${b64(f.bytes)}`;
+  function find(site, path) {
+    let p = path.replace(/^\/+/, ''); try { p = decodeURIComponent(p); } catch {}
+    for (const c of [p, p + (p && !p.endsWith('/') ? '/' : '') + 'index.html', p + '.html', p + '.htm']) if (site.files.has(c)) return c;
+    return null;
+  }
+  // Where does this link go? {page} inside the site, {out} elsewhere, or {gone}.
+  function where(site, from, href) {
+    let u; try { u = new URL(href, `https://${site.host}/${from}`); } catch { return {}; }
+    if (/^(mailto|tel|sms):$/.test(u.protocol)) return { talk: u.href };
+    if (!/^https?:$/.test(u.protocol)) return {};
+    if (u.hostname.replace(/^www\./, '') !== site.host) return { out: u.href };
+    const f = find(site, u.pathname); if (!f) return { gone: u.pathname };
+    return isPage(f) ? { page: f, hash: u.hash } : { file: f };
+  }
+  const local = (site, from, href) => { if (!href || /^(data|blob|javascript|#)/i.test(href.trim())) return null; const w = where(site, from, href.trim()); return w.file ? site.files.get(w.file) : null; };
+  function css(site, from, t, deep = 0) {
+    t = t.replace(/@import\s+(?:url\()?\s*["']?([^"')\s;]+)["']?\s*\)?\s*;/g, (m, h) => { const w = where(site, from, h); return w.file && deep < 4 ? css(site, w.file, dec(site.files.get(w.file)), deep + 1) : m; });
+    return t.replace(/url\(\s*(["']?)([^"')]+)\1\s*\)/g, (m, q, h) => { const f = local(site, from, h); return f ? `url("${dataUri(f)}")` : m; });
+  }
+  // Site scripts ask "location" where they are. Here that question is answered with the site's own address.
+  const loc = t => t.replace(/(^|[^.\w$'"-])((?:window|document|self|top|parent)\.)?location(?=\s*\.\s*(?:href|hostname|host|origin|pathname|search|hash|protocol|replace|assign|reload)\b)/g, '$1__ain');
+
+  function shim(here) { // runs inside the site's page
+    const post = (k, v) => parent.postMessage({ ain: 1, k, v }, '*'), wait = {}; let n = 0, u = new URL(here);
+    const set = v => post('go', String(v));
+    window.__ain = { get href() { return u.href; }, set href(v) { set(v); }, get hash() { return u.hash; }, set hash(v) { u.hash = v; dispatchEvent(new Event('hashchange')); }, host: u.host, hostname: u.hostname, origin: u.origin, pathname: u.pathname, protocol: u.protocol, get search() { return u.search; }, set search(v) {}, replace: set, assign: set, reload() { set(here); } };
+    const store = () => { const m = new Map(); return { getItem: k => m.has(k + '') ? m.get(k + '') : null, setItem: (k, v) => { m.set(k + '', v + ''); }, removeItem: k => { m.delete(k + ''); }, clear: () => m.clear(), key: i => [...m.keys()][i] ?? null, get length() { return m.size; } }; };
+    for (const k of ['localStorage', 'sessionStorage']) { const s = store(); try { Object.defineProperty(window, k, { configurable: true, get: () => s }); } catch {} }
+    for (const k of ['pushState', 'replaceState']) { const f = history[k].bind(history); history[k] = (s, t) => { try { f(s, t); } catch {} }; }
+    window.open = v => { set(v); return null; };
+    window.fetch = (r, o) => new Promise((ok, no) => { const i = ++n; wait[i] = [ok, no]; post('fetch', { i, u: typeof r === 'string' ? r : r.url || String(r) }); });
+    addEventListener('message', e => {
+      const d = e.data; if (e.source !== parent || !d || d.ain !== 1) return;
+      if (d.k === 'file') { const w = wait[d.i]; delete wait[d.i]; if (w) d.bytes ? w[0](new Response(d.bytes, { headers: { 'content-type': d.mime } })) : w[1](new TypeError('Failed to fetch')); }
+      if (d.k === 'read') post('text', { t: (document.body?.innerText || '').slice(0, 24000), title: document.title });
+      if (d.k === 'hash') jump(d.hash);
+    });
+    const jump = h => { try { u.hash = h; const id = decodeURIComponent(h.slice(1)); (id ? document.getElementById(id) || document.getElementsByName(id)[0] : document.documentElement)?.scrollIntoView({ behavior: 'smooth' }); } catch {} };
+    addEventListener('click', e => {
+      const a = e.target.closest?.('a[href],area[href]'); if (!a || e.defaultPrevented) return;
+      const h = a.getAttribute('href'); if (/^javascript:/i.test(h)) return;
+      e.preventDefault(); h.startsWith('#') ? jump(h) : post('go', h);
+    });
+    addEventListener('submit', e => { if (!e.defaultPrevented) { e.preventDefault(); post('form'); } });
+    addEventListener('load', () => post('ready', { title: document.title }));
+  }
+
+  function page(site, path) {
+    const d = new DOMParser().parseFromString(dec(site.files.get(path)), 'text/html');
+    const go = d.querySelector('meta[http-equiv="refresh" i]')?.content.match(/url\s*=\s*['"]?([^'"]+)/i);
+    if (go) { const w = where(site, path, go[1]); if (w.page && w.page !== path) return { moved: w.page }; }
+    d.querySelectorAll('meta[http-equiv],base').forEach(x => x.remove());
+    for (const l of d.querySelectorAll('link[rel~="stylesheet" i][href]')) { const f = local(site, path, l.getAttribute('href')); if (f) { const s = d.createElement('style'); if (l.media) s.media = l.media; s.textContent = css(site, where(site, path, l.getAttribute('href')).file, dec(f)); l.replaceWith(s); } }
+    d.querySelectorAll('style').forEach(s => { if (/url\(|@import/.test(s.textContent)) s.textContent = css(site, path, s.textContent); });
+    d.querySelectorAll('[style*="url("]').forEach(x => x.setAttribute('style', css(site, path, x.getAttribute('style'))));
+    for (const x of d.querySelectorAll('img[src],source[src],video[src],audio[src],input[src],video[poster],image')) for (const a of ['src', 'poster', 'href', 'xlink:href']) { const f = local(site, path, x.getAttribute(a)); if (f) x.setAttribute(a, dataUri(f)); }
+    for (const x of d.querySelectorAll('[srcset]')) { const c = x.getAttribute('srcset'); if (!/^\s*data:/.test(c)) { const s = c.split(',').map(p => { const [h, z] = p.trim().split(/\s+/), f = local(site, path, h); return f ? `${dataUri(f)} ${z || ''}` : p; }); x.setAttribute('srcset', s.join(', ')); } }
+    for (const s of d.querySelectorAll('script')) {
+      if (s.type && !/javascript|module/i.test(s.type)) continue;
+      const f = local(site, path, s.getAttribute('src')), late = s.defer;
+      if (f) { s.removeAttribute('src'); s.textContent = dec(f); }
+      if (!s.src) s.textContent = loc(s.textContent).replace(/<\/script/gi, '<\\/script');
+      if (f && late && s.type !== 'module') d.body.append(s);
+    }
+    for (const x of d.querySelectorAll('[onclick]')) x.setAttribute('onclick', loc(x.getAttribute('onclick')));
+    const s = d.createElement('script'); s.textContent = `(${shim})(${JSON.stringify(`https://${site.host}/${path.replace(/(^|\/)index\.html$/, '$1')}`)})`; d.head.prepend(s);
+    return { html: '<!DOCTYPE html>' + d.documentElement.outerHTML, title: d.title };
+  }
+  // The words on a page, for answering from.
+  function words(site, path) {
+    const d = new DOMParser().parseFromString(dec(site.files.get(path)), 'text/html'), title = d.title;
+    const about = d.querySelector('meta[name="description"]')?.content || '';
+    d.querySelectorAll('script,style,svg,noscript,template').forEach(x => x.remove());
+    d.querySelectorAll('p,div,li,h1,h2,h3,h4,h5,tr,section,br,button,option,td').forEach(x => x.after('\n'));
+    return { path, title, text: (about + '\n' + d.body.textContent).replace(/[ \t\u00a0]+/g, ' ').replace(/ ?\n[\s]*/g, '\n').trim() };
+  }
+  const pages = site => [...site.files.keys()].filter(isPage).sort((a, b) => (b === 'index.html') - (a === 'index.html') || a.split('/').length - b.split('/').length || a.localeCompare(b));
+  return { cleanHost, slug, newCode, parseCode, derive, seal, unseal, unzip, sort, page, words, pages, where, find, isPage, b64, unb64 };
+})();
+</script><script>const PLACES={"list": [{"name": "aiinnernet.com", "at": ["https://raw.githubusercontent.com/saffricon-code/Aiinnernet-/main/nomad/"]}, {"name": "bje66.com", "at": ["https://raw.githubusercontent.com/saffricon-code/bje66-/main/nomad/"]}, {"name": "ppuindex.com", "at": ["https://raw.githubusercontent.com/saffricon-code/ppuindex/main/nomad/"]}], "example": "AIINNERNET-YZKN-AA7B-1TS0-695E", "note": "The pieces move to the next place every day. If a place loses its piece, the others rebuild it."};</script><script>{
+  const $ = i => document.getElementById(i), el = (t, p = {}, ...k) => { const e = Object.assign(document.createElement(t), p); e.append(...k); return e; };
+  const ls = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
+  const say = (id, t, good) => { $(id).textContent = t; $(id).classList.toggle('good', !!good); };
+  const inClaude = !!window.claude?.use, dl = inClaude ? claude.use('downloads').catch(() => null) : null;
+  const places = [...PLACES.list, ...(inClaude ? [] : ls.get('nomad.places') || [])].map(p => ({ ...p, on: true })), hand = { name: 'This device', on: true, mine: [] };
+  const te = new TextEncoder(), td = new TextDecoder(), MARK = 'NOMADPCE';
+  async function save(name, bytes, type, say) {
+    if (inClaude) { const d = await dl; if (!d) return say('Saving is not available here'); try { await d.save({ filename: name, data: new Blob([bytes], { type }) }); say('Saved'); } catch { say('Not saved'); } return; }
+    const u = URL.createObjectURL(new Blob([bytes], { type })), a = el('a', { href: u, download: name }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000); say('Saved');
+  }
+
+  // ---- pieces inside old photos: added after the end of the picture, so the picture itself is unchanged ----
+  const tuck = (photo, text) => { const b = te.encode(text), n = new Uint8Array(4); new DataView(n.buffer).setUint32(0, b.length); return new Blob([photo, b, n, MARK]); };
+  function untuck(u) { const e = u.length - 12; if (e < 0 || td.decode(u.subarray(-8)) !== MARK) return null; const n = new DataView(u.buffer, u.byteOffset + e, 4).getUint32(0); return n <= e ? td.decode(u.subarray(e - n, e)) : null; }
+
+  // ---- the map ----
+  const all = () => hand.mine.length ? [...places, hand] : places;
+  const cols = n => Math.max(1, Math.ceil(n / 2)), spot = (i, n) => { const top = Math.floor(n / 2), up = i < top, row = up ? top : n - top, at = up ? i : i - top; return [n === 1 ? 50 : (at + .5) * 100 / row * (row === 2 ? .9 : 1) + (row === 2 ? 5 : 0), up ? 11 : 89]; };
+  function map() {
+    const l = all(); $('map').querySelectorAll('.place,.bit').forEach(x => x.remove());
+    $('map').querySelector('svg').innerHTML = l.map((_, i) => { const [x, y] = spot(i, l.length); return `<line x1="${x}%" y1="${y}%" x2="50%" y2="50%" stroke="#2d568d" stroke-width="2" stroke-dasharray="3 7"/>`; }).join('');
+    l.forEach((p, i) => { const [x, y] = spot(i, l.length), b = el('button', { type: 'button', className: 'place' + (p.on && p.got ? ' has' : ''), onclick: () => { p.on = !p.on; p.got = 0; core('Not called yet'); map(); } }, el('span', { textContent: p.name }), el('small', { textContent: !p.on ? 'Switched off' : p.got === undefined ? 'On' : p.got ? `${p.got} ${p.got === 1 ? 'piece' : 'pieces'} here` : 'No piece' })); b.setAttribute('aria-pressed', p.on); b.style.left = x + '%'; b.style.top = y + '%'; b.style.width = `min(128px, ${96 / cols(l.length)}%)`; $('map').append(b); });
+  }
+  const core = (t, whole) => { $('core').textContent = t; $('core').classList.toggle('whole', !!whole); };
+  async function fly(from) { const n = all().length, bits = from.map(i => { const [x, y] = spot(i, n), b = el('span', { className: 'bit' }); b.style.left = x + '%'; b.style.top = y + '%'; $('map').append(b); return b; }); await new Promise(r => setTimeout(r, 60)); bits.forEach((b, i) => { b.style.left = 50 + (i % 2 ? 4 : -4) + '%'; b.style.top = 50 + (i > 1 ? 5 : -2) + '%'; }); await new Promise(r => setTimeout(r, 850)); bits.forEach(b => b.remove()); }
+
+  // ---- calling the pieces ----
+  async function ask(base, f) { try { const r = await fetch(base + f + (/^https?:/.test(base) ? '?t=' + Date.now() : ''), { signal: AbortSignal.timeout(25000) }); return r.ok ? await r.json() : null; } catch { return null; } }
+  async function from(p, id) {
+    if (!p.on) return []; if (p === hand) return hand.mine.filter(m => m.j.id === id).map(m => m.j);
+    const out = []; for (const base of p.at) { const ix = await ask(base, 'index.json'); if (!ix) continue; for (const f of (ix.pieces || []).filter(f => String(f).startsWith(id + '.')).slice(0, 20)) { const j = await ask(base, 'pieces/' + f); if (j?.id === id && await RS.check(j)) out.push(j); } if (out.length) break; }
+    return out;
+  }
+  let busy = false;
+  async function call(text) {
+    const code = AIN.parseCode(text); if (busy) return; if (!code) return say('callsay', 'That is not a full code. It has a name, then four groups of four.');
+    busy = true; $('call').disabled = true; core('Calling…'); say('callsay', 'Calling the pieces…', true); $('map').scrollIntoView({ block: 'center', behavior: 'smooth' });
+    try {
+      const { id } = await AIN.derive(code), l = all(), res = await Promise.all(l.map(p => from(p, id))), sets = new Map();
+      l.forEach((p, i) => { p.got = p.on ? res[i].length : undefined; for (const j of res[i]) { const g = RS.group(j); if (!sets.has(g)) sets.set(g, new Map()); if (!sets.get(g).has(j.p)) sets.get(g).set(j.p, [j, i]); } }); map();
+      const best = [...sets.values()].sort((a, b) => b.size - a.size)[0];
+      if (!best) { core('Nothing found'); return say('callsay', 'No pieces answer to that code. Check each letter, and that the places are on.'); }
+      const list = [...best.values()], { k, n, len } = list[0][0];
+      if (list.length < k) { core(`${list.length} of ${k} needed`); return say('callsay', `Found ${list.length} of the ${k} pieces needed. Switch a place on, or add a piece you keep yourself.`); }
+      await fly(list.slice(0, k).map(x => x[1])); const blob = RS.join(list.map(([j]) => [j.p, RS.unb64(j.b)]), k, len).slice();
+      const site = await AIN.unseal({ iv: AIN.b64(blob.subarray(0, 12)), body: blob.subarray(12) }, code);
+      core('Whole again', true); say('callsay', `Back together from ${k} of ${n} pieces.`, true); await new Promise(r => setTimeout(r, 700)); open(site);
+    } catch { core('Did not open'); say('callsay', 'The pieces came, but did not open. One may have been changed.'); }
+    finally { busy = false; $('call').disabled = false; }
+  }
+  $('callform').onsubmit = e => { e.preventDefault(); call($('code').value); };
+  if (PLACES.example) { $('try').hidden = false; $('try').onclick = () => { $('code').value = PLACES.example; call(PLACES.example); }; }
+
+  // ---- showing it ----
+  let cur = null;
+  function open(site) { cur = { site, path: null, trail: [] }; $('home').hidden = true; $('view').hidden = false; $('aname').textContent = site.name; go(AIN.find(site, '/') || AIN.pages(site)[0]); }
+  function go(path, hash, back) { const r = AIN.page(cur.site, path); if (r.moved) return go(r.moved, hash, back); if (cur.path && !back && path !== cur.path) cur.trail.push(cur.path); cur.path = path; cur.hash = hash; $('leave').hidden = true; $('apath').textContent = '/' + path.replace(/(^|\/)index\.html$/, '$1'); const f = $('site'), n = f.cloneNode(); n.srcdoc = r.html; f.replaceWith(n); }
+  const tell = (...k) => { $('leave').replaceChildren(...k, el('button', { className: 'quiet', textContent: 'Close', onclick: () => $('leave').hidden = true })); $('leave').hidden = false; };
+  $('back').onclick = () => { if (cur.trail.length) return go(cur.trail.pop(), '', true); $('site').removeAttribute('srcdoc'); cur = null; $('view').hidden = true; $('home').hidden = false; };
+  $('saveall').onclick = () => tell(el('b', { textContent: 'Save a file from here' }), ...[...cur.site.files].filter(([p]) => p !== 'index.html' || !cur.site.host.endsWith('.nomad')).slice(0, 200).map(([p, f]) => el('button', { className: 'quiet', textContent: p, onclick() { save(p.split('/').pop(), f.bytes.slice(), f.mime, t => this.textContent = p + ': ' + t); } })));
+  addEventListener('message', e => {
+    const d = e.data, w = $('site').contentWindow, send = m => w.postMessage({ ain: 1, ...m }, '*'); if (!cur || e.source !== w || d?.ain !== 1) return;
+    if (d.k === 'ready' && cur.hash) send({ k: 'hash', hash: cur.hash });
+    if (d.k === 'go') { const t = AIN.where(cur.site, cur.path, String(d.v)); if (t.page) t.page === cur.path && t.hash ? send({ k: 'hash', hash: t.hash }) : go(t.page, t.hash); else if (t.out) tell(el('span', { textContent: 'This link leaves the site.' }), el('a', { href: t.out, target: '_blank', rel: 'noopener', textContent: t.out.slice(0, 120) })); else if (t.talk) tell(el('span', { textContent: t.talk.replace(/^\w+:/, '').split('?')[0] })); else if (t.gone || t.file) tell(el('span', { textContent: 'That page is not in this copy. Use Files to save a document.' })); }
+    if (d.k === 'form') tell(el('span', { textContent: 'Forms can only be sent on the real site.' }));
+    if (d.k === 'fetch') { const u = String(d.v?.u || ''), t = AIN.where(cur.site, cur.path, u), f = cur.site.remote.get(u) || cur.site.files.get(t.file || t.page); send(f ? { k: 'file', i: d.v.i, mime: f.mime, bytes: f.bytes.slice().buffer } : { k: 'file', i: d.v.i }); }
+  });
+
+  // ---- pieces you keep yourself ----
+  function mine() { $('mine').replaceChildren(...hand.mine.map(m => el('li', {}, el('span', { textContent: `${m.name}, piece ${m.j.p + 1} of ${m.j.n}` }), el('button', { className: 'quiet', textContent: 'Remove', onclick: () => { hand.mine.splice(hand.mine.indexOf(m), 1); mine(); map(); } })))); }
+  $('hold').onchange = async e => { let bad = 0; for (const f of e.target.files) { const u = new Uint8Array(await f.arrayBuffer()); let j = null; try { j = JSON.parse(untuck(u) ?? (u[0] === 123 ? td.decode(u) : 'null')); } catch {} if (await RS.check(j)) { if (!hand.mine.some(m => m.j.id === j.id && m.j.p === j.p)) hand.mine.push({ name: f.name, j }); } else bad++; } e.target.value = ''; hand.got = undefined; mine(); map(); say('holdsay', bad ? `${bad} ${bad === 1 ? 'file holds' : 'files hold'} no working piece.` : hand.mine.length ? 'Ready. Type the code and call.' : '', !bad); };
+
+  // ---- scattering ----
+  $('files').onchange = e => $('picksay').textContent = e.target.files.length ? `${e.target.files.length} chosen` : 'Choose files or a zip';
+  $('carry').onchange = e => $('carrysay').textContent = e.target.files.length ? `${e.target.files.length} old photos chosen` : 'Hide the pieces in old photos (optional)';
+  const esc = s => s.replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+  async function gather(name) {
+    const raw = [], words = $('words').value.trim(); for (const f of $('files').files) { if (/\.zip$/i.test(f.name)) raw.push(...await AIN.unzip(await f.arrayBuffer())); else raw.push([f.name, new Uint8Array(await f.arrayBuffer())]); }
+    const s = AIN.sort(raw), web = s.files.size && AIN.pages(s).length;
+    if (web && !words) return s.files;
+    const files = new Map(), types = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'image/gif', webp: 'image/webp', mp4: 'video/mp4', txt: 'text/plain', pdf: 'application/pdf' }; let body = '';
+    for (const [p, bytes] of raw) { const q = 'files/' + p.split('/').pop(), t = types[(q.split('.').pop() || '').toLowerCase()] || 'application/octet-stream'; files.set(q, { mime: t, bytes }); body += t.startsWith('image/') ? `<img src="${esc(encodeURI(q))}" alt="${esc(p)}">` : t.startsWith('video/') ? `<video controls src="${esc(encodeURI(q))}"></video>` : t === 'text/plain' ? `<h2>${esc(p)}</h2><p>${esc(td.decode(bytes)).slice(0, 200000)}</p>` : `<h2>${esc(p)}</h2><p>Tap Files above to save this one.</p>`; }
+    files.set('index.html', { mime: 'text/html', bytes: te.encode(`<title>${esc(name)}</title><meta name="viewport" content="width=device-width"><style>body{font:17px/1.55 system-ui;margin:0;padding:20px;color:#0a2a54;background:#fff}h1{font-size:30px;line-height:1.1}p{white-space:pre-wrap;overflow-wrap:anywhere}img,video{max-width:100%;border-radius:12px;display:block;margin:14px 0}</style><h1>${esc(name)}</h1>${words ? `<p>${esc(words)}</p>` : ''}${body}`) });
+    return files.size > 1 || words ? files : null;
+  }
+  $('scatter').onsubmit = async e => {
+    e.preventDefault(); const name = $('name').value.trim(), [n, k] = $('spread').value.split(',').map(Number), carry = [...$('carry').files];
+    if (!name) return say('scsay', 'Give it a name.'); if (carry.length && carry.length < n) return say('scsay', `Choose ${n} old photos, one for each piece.`);
+    $('go').disabled = true; say('scsay', 'Locking and cutting…', true);
+    try {
+      const files = await gather(name); if (!files) return say('scsay', 'Choose a file or write some words.');
+      if ([...files.values()].reduce((a, f) => a + f.bytes.length, 0) > 4e7) return say('scsay', 'That is more than 40 MB. Try fewer files.');
+      const host = AIN.cleanHost(name) || (name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 14) || 'nomad') + '.nomad', code = AIN.newCode(host), box = await AIN.seal({ host, name, made: new Date().toISOString(), files }, code);
+      const blob = new Uint8Array(await new Blob([AIN.unb64(box.iv), box.body]).arrayBuffer()), pieces = await RS.make(box.id, blob, n, k);
+      $('outcode').textContent = code; $('outlist').replaceChildren(...pieces.map((j, i) => {
+        const p = carry[i], b = el('button', { textContent: 'Save', onclick: async () => p ? save(p.name.replace(/(\.\w+)$/, `-n${i + 1}$1`), tuck(p, JSON.stringify(j)), p.type, t => b.textContent = t) : save(RS.file(j), JSON.stringify(j), 'application/json', t => b.textContent = t) });
+        return el('div', {}, el('span', { textContent: `Piece ${i + 1}${p ? ', inside ' + p.name : ''}, ${Math.max(1, Math.round(j.b.length / 1024)).toLocaleString('en-ZA')} KB` }), b); }));
+      $('outcopy').onclick = async ev => { try { await navigator.clipboard.writeText(code); ev.target.textContent = 'Copied'; } catch { ev.target.textContent = 'Hold the code to copy'; } };
+      $('outtest').onclick = () => { hand.mine = hand.mine.filter(m => m.j.id !== box.id); pieces.sort(() => Math.random() - .5).slice(0, k).forEach(j => hand.mine.push({ name: name, j })); mine(); map(); $('code').value = code; call(code); };
+      $('out').hidden = false; say('scsay', ''); $('out').scrollIntoView({ block: 'center' });
+    } catch { say('scsay', 'Those files could not be read. Try them as one zip.'); } finally { $('go').disabled = false; }
+  };
+
+  // ---- places ----
+  $('placesay').textContent = PLACES.note; $('addplace').hidden = inClaude;
+  function listPlaces() { $('placelist').replaceChildren(...places.map(p => { const li = el('li', {}, el('span', { textContent: p.name })); if (p.own) li.append(el('button', { className: 'quiet', textContent: 'Remove', onclick: () => { places.splice(places.indexOf(p), 1); keep(); } })); return li; })); }
+  const keep = () => { ls.set('nomad.places', places.filter(p => p.own).map(({ name, at, own }) => ({ name, at, own }))); listPlaces(); map(); };
+  $('addplace').onsubmit = async e => { e.preventDefault(); let u; try { u = new URL($('url').value.trim()); } catch {} if (u?.protocol !== 'https:') return say('urlsay', 'Type a full address that starts with https://'); const base = u.href.replace(/\/?$/, '/'); say('urlsay', 'Checking…', true); if (!await ask(base, 'index.json')) return say('urlsay', 'That place does not answer. It needs an index.json file and must allow other sites to read it.'); places.push({ name: u.hostname, at: [base], own: true, on: true }); $('url').value = ''; say('urlsay', 'Added.', true); keep(); };
+  listPlaces(); map();
+}
+</script>
+</body></html>
