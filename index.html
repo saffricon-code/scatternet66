@@ -87,19 +87,28 @@ globalThis.RS = (() => {
   const sha = async b => [...new Uint8Array(await crypto.subtle.digest('SHA-256', b))].map(x => x.toString(16).padStart(2, '0')).join('');
   const b64 = u => { let s = ''; for (let i = 0; i < u.length; i += 32768) s += String.fromCharCode(...u.subarray(i, i + 32768)); return btoa(s); };
   const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
-  async function make(id, data, n, k) { const c = cut(data, n, k), h = await Promise.all(c.map(sha)); return c.map((b, p) => ({ nomad: 1, id, p, n, k, len: data.length, h, b: b64(b) })); }
+  // t is when the copy was saved, so a newer copy can take the place of an older one.
+  async function make(id, data, n, k, t) { const c = cut(data, n, k), h = await Promise.all(c.map(sha)); return c.map((b, p) => ({ nomad: 1, id, p, n, k, ...(t ? { t } : {}), len: data.length, h, b: b64(b) })); }
   // Returns the piece's bytes if it is well formed and unaltered, or null.
   async function check(j) {
     try {
-      if (j?.nomad !== 1 || !/^[0-9a-f]{32}$/.test(j.id) || !(Number.isInteger(j.p) && j.p >= 0 && j.p < j.n && j.n <= 20 && j.k >= 1 && j.k <= j.n) || j.h?.length !== j.n) return null;
+      if (j?.nomad !== 1 || !/^[0-9a-f]{32}$/.test(j.id) || !(Number.isInteger(j.p) && j.p >= 0 && j.p < j.n && j.n <= 20 && j.k >= 1 && j.k <= j.n) || j.h?.length !== j.n || !(j.t === undefined || Number.isSafeInteger(j.t))) return null;
       const b = unb64(j.b); return b.length === Math.ceil(j.len / j.k) && await sha(b) === j.h[j.p] ? b : null;
     } catch { return null; }
   }
-  const file = j => `${j.id}.${j.p}.json`, group = j => [j.id, j.n, j.k, j.len, ...j.h].join('|');
-  return { cut, join, make, check, file, group, b64, unb64, sha };
+  const file = j => `${j.id}.${j.p}.json`, group = j => [j.id, j.t || 0, j.n, j.k, j.len, ...j.h].join('|');
+  // Sorts pieces into copies and gives the newest copy that has enough pieces, or else the one that comes closest.
+  function pile() {
+    const sets = new Map(); return {
+      add(j, where) { const g = group(j), s = sets.get(g) || sets.set(g, { g, t: j.t || 0, n: j.n, k: j.k, len: j.len, got: new Map(), at: new Map() }).get(g); if (!s.got.has(j.p)) s.got.set(j.p, j); s.at.set(j.p, [...(s.at.get(j.p) || []), where]); return s; },
+      best() { return [...sets.values()].sort((a, b) => (b.got.size >= b.k) - (a.got.size >= a.k) || (a.got.size >= a.k ? b.t - a.t : b.got.size - a.got.size))[0] || null; },
+    };
+  }
+  const whole = s => join([...s.got.values()].map(j => [j.p, unb64(j.b)]), s.k, s.len).slice();
+  return { cut, join, make, check, file, group, pile, whole, b64, unb64, sha };
 })();
 </script><script>// Aiinnernet engine: makes site codes, seals a site under its code, opens it again, and draws its pages.
-const AIN = (() => {
+globalThis.AIN = (() => {
   const A = '0123456789ABCDEFGHJKMNPQRSTVWXYZ', te = new TextEncoder(), td = new TextDecoder();
   const cleanHost = s => { s = String(s || '').trim().toLowerCase().replace(/^[a-z]+:\/\//, '').replace(/^www\./, '').split(/[/?#\s]/)[0]; return /^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(s) ? s : ''; };
   const slug = h => h.split('.')[0].toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 14) || 'SITE';
@@ -299,23 +308,23 @@ const AIN = (() => {
   async function ask(base, f) { try { const r = await fetch(base + f + (/^https?:/.test(base) ? '?t=' + Date.now() : ''), { signal: AbortSignal.timeout(25000) }); return r.ok ? await r.json() : null; } catch { return null; } }
   async function from(p, id) {
     if (!p.on) return []; if (p === hand) return hand.mine.filter(m => m.j.id === id).map(m => m.j);
-    const out = []; for (const base of p.at) { const ix = await ask(base, 'index.json'); if (!ix) continue; for (const f of (ix.pieces || []).filter(f => String(f).startsWith(id + '.')).slice(0, 20)) { const j = await ask(base, 'pieces/' + f); if (j?.id === id && await RS.check(j)) out.push(j); } if (out.length) break; }
-    return out;
+    for (const base of p.at) { const ix = await ask(base, 'index.json'); if (!ix) continue; const l = await Promise.all((ix.pieces || []).filter(f => String(f).startsWith(id + '.')).slice(0, 20).map(async f => { const j = await ask(base, 'pieces/' + f); return j?.id === id && await RS.check(j) ? j : null; })), out = l.filter(Boolean); if (out.length) return out; }
+    return [];
   }
+  const day = d => new Date(d).toLocaleDateString('en-ZA', { day: 'numeric', month: 'long', year: 'numeric' });
+  const opened = (set, code) => { const b = RS.whole(set); return AIN.unseal({ iv: AIN.b64(b.subarray(0, 12)), body: b.subarray(12) }, code); };
   let busy = false;
   async function call(text) {
     const code = AIN.parseCode(text); if (busy) return; if (!code) return say('callsay', 'That is not a full code. It has a name, then four groups of four.');
     busy = true; $('link').hidden = true; $('call').disabled = true; core('Calling…'); say('callsay', 'Calling the pieces…', true); $('map').scrollIntoView({ block: 'center', behavior: 'smooth' });
     try {
-      const { id } = await AIN.derive(code), l = all(), res = await Promise.all(l.map(p => from(p, id))), sets = new Map();
-      l.forEach((p, i) => { p.got = p.on ? res[i].length : undefined; for (const j of res[i]) { const g = RS.group(j); if (!sets.has(g)) sets.set(g, new Map()); if (!sets.get(g).has(j.p)) sets.get(g).set(j.p, [j, i]); } }); map();
-      const best = [...sets.values()].sort((a, b) => b.size - a.size)[0];
+      const { id } = await AIN.derive(code), l = all(), res = await Promise.all(l.map(p => from(p, id))), pile = RS.pile();
+      l.forEach((p, i) => { p.got = p.on ? res[i].length : undefined; for (const j of res[i]) pile.add(j, i); }); map(); const best = pile.best();
       if (!best) { core('Nothing found'); return say('callsay', 'No pieces answer to that code. Check each letter, and that the places are on.'); }
-      const list = [...best.values()], { k, n, len } = list[0][0];
-      if (list.length < k) { core(`${list.length} of ${k} needed`); return say('callsay', `Found ${list.length} of the ${k} pieces needed. Switch a place on, or add a piece you keep yourself.`); }
-      await fly(list.slice(0, k).map(x => x[1])); const blob = RS.join(list.map(([j]) => [j.p, RS.unb64(j.b)]), k, len).slice();
-      const site = await AIN.unseal({ iv: AIN.b64(blob.subarray(0, 12)), body: blob.subarray(12) }, code);
-      core('Whole again', true); say('callsay', `Back together from ${k} of ${n} pieces.`, true); if (PLACES.home && !hand.mine.some(m => m.j.id === id)) { $('link').hidden = false; $('link').onclick = async () => { const u = PLACES.home + '#' + code; try { await navigator.clipboard.writeText(u); $('link').textContent = 'Copied. Anyone with this link can open the site.'; } catch { $('link').textContent = u; } }; } await new Promise(r => setTimeout(r, 700)); open(site);
+      const { k, n, got } = best;
+      if (got.size < k) { core(`${got.size} of ${k} needed`); return say('callsay', `Found ${got.size} of the ${k} pieces needed. Switch a place on, or add a piece you keep yourself.`); }
+      await fly([...got.keys()].slice(0, k).map(p => best.at.get(p)[0])); const site = await opened(best, code);
+      core('Whole again', true); say('callsay', `Back together from ${k} of ${n} pieces. Saved ${day(site.made)}.`, true); if (PLACES.home && !hand.mine.some(m => m.j.id === id)) { $('link').hidden = false; $('link').onclick = async () => { const u = PLACES.home + '#' + code; try { await navigator.clipboard.writeText(u); $('link').textContent = 'Copied. Anyone with this link can open the site.'; } catch { $('link').textContent = u; } }; } await new Promise(r => setTimeout(r, 700)); open(site);
     } catch { core('Did not open'); say('callsay', 'The pieces came, but did not open. One may have been changed.'); }
     finally { busy = false; $('call').disabled = false; }
   }
@@ -362,7 +371,7 @@ const AIN = (() => {
       const files = await gather(name); if (!files) return say('scsay', 'Choose a file or write some words.');
       if ([...files.values()].reduce((a, f) => a + f.bytes.length, 0) > 4e7) return say('scsay', 'That is more than 40 MB. Try fewer files.');
       const host = AIN.cleanHost(name) || (name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 14) || 'nomad') + '.nomad', code = AIN.newCode(host), box = await AIN.seal({ host, name, made: new Date().toISOString(), files }, code);
-      const blob = new Uint8Array(await new Blob([AIN.unb64(box.iv), box.body]).arrayBuffer()), pieces = await RS.make(box.id, blob, n, k);
+      const blob = new Uint8Array(await new Blob([AIN.unb64(box.iv), box.body]).arrayBuffer()), pieces = await RS.make(box.id, blob, n, k, Date.now());
       $('outcode').textContent = code; $('outlist').replaceChildren(...pieces.map((j, i) => {
         const p = carry[i], b = el('button', { textContent: 'Save', onclick: async () => p ? save(p.name.replace(/(\.\w+)$/, `-n${i + 1}$1`), tuck(p, JSON.stringify(j)), p.type, t => b.textContent = t) : save(RS.file(j), JSON.stringify(j), 'application/json', t => b.textContent = t) });
         return el('div', {}, el('span', { textContent: `Piece ${i + 1}${p ? ', inside ' + p.name : ''}, ${Math.max(1, Math.round(j.b.length / 1024)).toLocaleString('en-ZA')} KB` }), b); }));
@@ -383,17 +392,21 @@ const AIN = (() => {
   async function visit(code) {
     $('home').hidden = true; $('visit').hidden = false; $('spin').hidden = false; $('again').hidden = true; $('visitsay').textContent = 'Opening the site…';
     try {
-      const { id } = await AIN.derive(code), sets = new Map(); let site = null;
+      const { id } = await AIN.derive(code); let site = null;
       for (let t = 0; t < 2 && !site; t++) {
         if (t) await new Promise(r => setTimeout(r, 1500));
-        await Promise.all(places.map(async p => { for (const j of await from(p, id)) { const g = RS.group(j); if (!sets.has(g)) sets.set(g, new Map()); sets.get(g).set(j.p, j); const s = sets.get(g); if (!site && s.size === j.k) try { const b = RS.join([...s.values()].map(x => [x.p, RS.unb64(x.b)]), j.k, j.len).slice(); const x = await AIN.unseal({ iv: AIN.b64(b.subarray(0, 12)), body: b.subarray(12) }, code); if (!site) { site = x; show(x); } } catch {} } }));
+        const pile = RS.pile(), full = () => { const s = pile.best(); return s && s.got.size >= s.k ? s : null; };
+        // As soon as one whole copy is in, the slower places get one more second to offer a newer one.
+        await new Promise(done => { let left = places.length, timer; if (!left) done(); for (const p of places) from(p, id).then(l => { for (const j of l) pile.add(j, p); if (!--left) done(); else if (!timer && full()) timer = setTimeout(done, 1000); }); });
+        const s = full(); if (s) site = await opened(s, code).catch(() => null);
       }
-      if (!site) throw 0;
+      if (!site) throw 0; show(site);
     } catch { $('spin').hidden = true; $('again').hidden = false; $('visitsay').textContent = 'This site can’t be opened right now.'; $('visitmore').textContent = 'Please try again in a few minutes.'; }
   }
-  function show(site) { $('visit').hidden = true; document.body.classList.add('guest'); const d = new Date(site.made); $('spare').textContent = `Spare copy of ${site.host}, saved ${d.toLocaleDateString('en-ZA', { day: 'numeric', month: 'long', year: 'numeric' })}. Forms and payments don’t work here.`; $('spare').hidden = false; open(site); }
-  const linked = () => { const c = !inClaude && location.hash.length > 17 ? AIN.parseCode(decodeURIComponent(location.hash.slice(1))) : null; if (c) { $('again').onclick = () => visit(c); visit(c); } return c; };
-  linked(); addEventListener('hashchange', () => { if (AIN.parseCode(location.hash.slice(1))) location.reload(); });
+  function show(site) { $('visit').hidden = true; document.body.classList.add('guest'); $('spare').textContent = `Spare copy of ${site.host}, saved ${day(site.made)}. Forms and payments don’t work here.`; $('spare').hidden = false; open(site); }
+  const hashed = () => { try { return AIN.parseCode(decodeURIComponent(location.hash.slice(1))); } catch { return null; } };
+  const linked = () => { const c = !inClaude && location.hash.length > 17 ? hashed() : null; if (c) { $('again').onclick = () => visit(c); visit(c); } return c; };
+  linked(); addEventListener('hashchange', () => { if (hashed()) location.reload(); });
 }
 </script>
 </body></html>

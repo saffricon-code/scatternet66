@@ -29,11 +29,13 @@
   },
   {
    "host": "bje66.com",
-   "expect": "yesno"
+   "expect": "yesno",
+   "copy": "https://scatternet66.com/bje66.com/"
   },
   {
    "host": "ppuindex.com",
-   "expect": "PPUIndex"
+   "expect": "PPUIndex",
+   "copy": "https://scatternet66.com/ppuindex.com/"
   },
   {
    "host": "worldsaffronfoundation.org",
@@ -51,21 +53,35 @@
    "kind": "website text and notes",
    "id": "23020564e7a2b908b08f0f9e85d2056f",
    "key": "nerOI49U1EYnU5vIGLQWe0F53ENT3qxgWLHuuLc8RHA=",
-   "link": "https://scatternet66.com/aiinnernet.com/"
+   "link": "https://scatternet66.com/aiinnernet.com/",
+   "whole": {
+    "id": "17b4ead6b1fb03200f5dbf08b6a68d14",
+    "code": "AIINNERNET-YZKN-AA7B-1TS0-695E"
+   }
   },
   {
    "host": "ppuindex.com",
    "name": "PPUIndex",
    "kind": "website text and notes",
    "id": "5ae21071c29d51c39d1aa86e777efec8",
-   "key": "tYDCNrrs7Z/Z7wufWjyeW9395AzDJypPmu+LVCTVhSA="
+   "key": "tYDCNrrs7Z/Z7wufWjyeW9395AzDJypPmu+LVCTVhSA=",
+   "whole": {
+    "id": "80106dca8a84e5c556d0117d6f503aa1",
+    "code": "PPUINDEX-JTAP-F0R1-DV93-M8DT"
+   },
+   "link": "https://scatternet66.com/ppuindex.com/"
   },
   {
    "host": "bje66.com",
    "name": "yesno",
    "kind": "website text and notes",
    "id": "722eb0f10a92c36eeb57a72fc6d65705",
-   "key": "fkwMZwhDIkH4AlZ4kH5pIgXjfot1Gyw1F0UvxBbOYJs="
+   "key": "fkwMZwhDIkH4AlZ4kH5pIgXjfot1Gyw1F0UvxBbOYJs=",
+   "whole": {
+    "id": "ca56b652e7654ce103ab5446de6d7bbd",
+    "code": "BJE66-8SEC-YEMH-8Q3M-KGDC"
+   },
+   "link": "https://scatternet66.com/bje66.com/"
   },
   {
    "host": "worldsaffronfoundation.org",

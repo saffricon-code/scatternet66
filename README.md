@@ -1,13 +1,28 @@
 # Scatternet66
 
-The front door of a scattered net. Type a code and a locked website comes back together from pieces kept on several other sites.
+The front door of a scattered net. Type a code and a locked website comes back together from pieces kept in several places.
 
-- The pieces sit in the `nomad` folder of aiinnernet.com, bje66.com and ppuindex.com, and move along about every hour.
-- Any 2 of the 3 pieces rebuild the site. The places can't read what they carry.
-- Each of those sites also has a copy of this page at `/nomad/`.
+## How it works
 
-© 2026. Property of BJ Engelbrecht. All rights reserved.
+- Each site is locked, cut into 3 pieces and spread. Any 2 pieces rebuild it, and the places can't read what they carry.
+- The pieces sit in the `nomad` folder of aiinnernet.com, bje66.com and ppuindex.com and move along every hour. Cloudflare keeps a sealed copy of every piece as well, and starts the moves.
+- When a site changes, its spare copy is made again a day later. The wait keeps a mistake or a break-in on the real site out of the spare copy. To copy at once: Actions, Nomad hop, Run workflow, tick the box.
+- A lost or damaged piece is rebuilt from the others.
 
 ## If a site goes down
 
-Each scattered site has its own folder here, such as `scatternet66.com/aiinnernet.com/`. Point the broken site's domain to that address and visitors see the spare copy.
+Each scattered site has its own folder here, such as `scatternet66.com/bje66.com/`. Point the broken site's domain to that address and visitors see the spare copy.
+
+The watchman in Cloudflare checks the sites every 10 minutes. It posts an issue here when a site goes down, when the moves get stuck, or when the GitHub key is about to run out.
+
+## In Claude
+
+With the Scatternet66 connector, ask Claude to show a site, to answer from it, or whether everything is working.
+
+## Files
+
+- `index.html`: the page where a code is typed. `chat.html`: the same thing inside a Claude chat.
+- `net.json`: the public list of places and sites. Only public websites belong in it.
+- `.github/workflows/alert.yml`: posts the watchman's messages.
+
+© 2026. Property of BJ Engelbrecht. All rights reserved.
