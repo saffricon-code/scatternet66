@@ -1,0 +1,31 @@
+name: Alert
+# Posts the watchman's messages. Started by the Cloudflare helper. Posting from here, not with the owner's key, is what makes GitHub email the owner.
+on:
+  workflow_dispatch:
+    inputs:
+      host: { description: Site address, required: true, type: string }
+      state: { description: down or up, required: true, type: choice, options: [down, up] }
+      text: { description: The message, required: true, type: string }
+permissions:
+  issues: write
+concurrency: alert-${{ inputs.host }}
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      HOST: ${{ inputs.host }}
+      STATE: ${{ inputs.state }}
+      TEXT: ${{ inputs.text }}
+    steps:
+      - run: |
+          open=$(gh issue list --state open --limit 100 --json number,title --jq '.[] | select(.title == "Site down: " + env.HOST) | .number' | head -1)
+          if [ "$STATE" = down ]; then
+            [ -n "$open" ] && echo "Already reported in #$open" && exit 0
+            gh issue create --title "Site down: $HOST" --body "$TEXT"
+          elif [ -n "$open" ]; then
+            gh issue comment "$open" --body "$TEXT"
+            gh issue edit "$open" --title "Back up: $HOST"
+          fi
