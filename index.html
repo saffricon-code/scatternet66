@@ -16,6 +16,8 @@ input,textarea,select{font:16px/1.45 Archivo,system-ui,sans-serif;width:100%;min
 .pick{position:relative;overflow:hidden}.pick input{position:absolute;inset:0;opacity:0;cursor:pointer}.pick:focus-within{outline:3px solid var(--lime);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
+<style>#visit{min-height:100dvh;display:grid;place-content:center;gap:14px;padding:24px;text-align:center;max-width:520px;margin:0 auto}#visit i{display:block;width:46px;height:46px;margin:0 auto;border:5px solid var(--line);border-top-color:var(--lime);border-radius:50%;animation:turn 1s linear infinite}@keyframes turn{to{transform:rotate(1turn)}}</style>
+<section id="visit" hidden><i id="spin"></i><h2 id="visitsay" role="status">Opening the site…</h2><p class="soft" id="visitmore">This is a spare copy, put back together from several places.</p><button id="again" hidden>Try again</button></section>
 <main id="home">
 <style>
 .hero{padding-block:22px 30px;display:grid;gap:14px}.hero>p{font-size:18px;color:var(--soft)}
@@ -31,7 +33,7 @@ input,textarea,select{font:16px/1.45 Archivo,system-ui,sans-serif;width:100%;min
 <p>The site is locked, cut up and spread. The places can’t read what they carry.</p>
 <div id="map"><svg aria-hidden="true"></svg><div id="core" role="status">Not called yet</div></div>
 <p class="small soft">Tap a place to switch it off, as if it went down, then call again.</p>
-<form id="callform"><label for="code">Code</label><input id="code" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Type or paste the code"><div class="row"><button id="call">Call it together</button><button type="button" class="quiet" id="try" hidden>Try the example</button></div><div class="say" id="callsay" role="status"></div></form>
+<form id="callform"><label for="code">Code</label><input id="code" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Type or paste the code"><div class="row"><button id="call">Call it together</button><button type="button" class="quiet" id="try" hidden>Try the example</button></div><div class="say" id="callsay" role="status"></div><button type="button" class="quiet" id="link" hidden>Copy a direct link to this site</button></form>
 </div>
 <style>
 .band{background:var(--deep);padding-block:28px 32px}.sec{padding-block:30px 34px}.stack{display:grid;gap:14px;margin-top:14px}
@@ -55,9 +57,9 @@ input,textarea,select{font:16px/1.45 Archivo,system-ui,sans-serif;width:100%;min
 <footer class="wrap small soft" style="padding-block:20px 28px">© 2026. Property of BJ Engelbrecht. All rights reserved.</footer>
 </main>
 <style>
-#view{height:100dvh;display:flex;flex-direction:column}#bar{display:flex;gap:8px;padding:7px 8px;align-items:center}#bar div{flex:1;background:var(--deep);border-radius:12px;padding:6px 12px;font-size:14px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#stage{flex:1;position:relative;margin:0 8px 8px;border-radius:14px;overflow:hidden;background:#fff}#stage iframe{position:absolute;inset:0;width:100%;height:100%;border:0}#leave{position:absolute;inset:auto 8px 8px;background:var(--bg);border-radius:12px;padding:12px;display:grid;gap:10px;overflow-wrap:anywhere;max-height:70%;overflow:auto}#leave a{color:var(--lime)}
+#view{height:100dvh;display:flex;flex-direction:column}#bar{display:flex;gap:8px;padding:7px 8px;align-items:center}#bar div{flex:1;background:var(--deep);border-radius:12px;padding:6px 12px;font-size:14px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#spare{background:var(--deep);color:var(--soft);font-size:14px;line-height:1.35;padding:7px 14px;text-align:center}.guest #bar{display:none}.guest.deep #bar{display:flex}.guest #saveall{display:none}.guest #stage{margin:0;border-radius:0}#stage{flex:1;position:relative;margin:0 8px 8px;border-radius:14px;overflow:hidden;background:#fff}#stage iframe{position:absolute;inset:0;width:100%;height:100%;border:0}#leave{position:absolute;inset:auto 8px 8px;background:var(--bg);border-radius:12px;padding:12px;display:grid;gap:10px;overflow-wrap:anywhere;max-height:70%;overflow:auto}#leave a{color:var(--lime)}
 </style>
-<section id="view" hidden><div id="bar"><button class="quiet" id="back">Back</button><div><b id="aname"></b><br><span class="soft" id="apath"></span></div><button class="quiet" id="saveall">Files</button></div><div id="stage"><iframe id="site" title="The site, put back together" sandbox="allow-scripts allow-forms"></iframe><div id="leave" hidden></div></div></section>
+<section id="view" hidden><div id="bar"><button class="quiet" id="back">Back</button><div><b id="aname"></b><br><span class="soft" id="apath"></span></div><button class="quiet" id="saveall">Files</button></div><div id="spare" hidden></div><div id="stage"><iframe id="site" title="The site, put back together" sandbox="allow-scripts allow-forms"></iframe><div id="leave" hidden></div></div></section>
 <script>// Nomad pieces: cuts sealed bytes into n pieces so that any k of them rebuild the whole. Each piece is 1/k of the size.
 // It works on sealed data only, so whoever moves or repairs pieces never needs the code. Used by the page and by hop.mjs.
 globalThis.RS = (() => {
@@ -266,7 +268,7 @@ const AIN = (() => {
   const pages = site => [...site.files.keys()].filter(isPage).sort((a, b) => (b === 'index.html') - (a === 'index.html') || a.split('/').length - b.split('/').length || a.localeCompare(b));
   return { cleanHost, slug, newCode, parseCode, derive, seal, unseal, unzip, sort, page, words, pages, where, find, isPage, b64, unb64 };
 })();
-</script><script>const PLACES={"list": [{"name": "aiinnernet.com", "at": ["https://raw.githubusercontent.com/saffricon-code/Aiinnernet-/main/nomad/"]}, {"name": "bje66.com", "at": ["https://raw.githubusercontent.com/saffricon-code/bje66-/main/nomad/"]}, {"name": "ppuindex.com", "at": ["https://raw.githubusercontent.com/saffricon-code/ppuindex/main/nomad/"]}], "example": "AIINNERNET-YZKN-AA7B-1TS0-695E", "note": "The pieces move to the next place every day. If a place loses its piece, the others rebuild it."};</script><script>{
+</script><script>const PLACES={"list": [{"name": "aiinnernet.com", "at": ["https://raw.githubusercontent.com/saffricon-code/Aiinnernet-/main/nomad/"]}, {"name": "bje66.com", "at": ["https://raw.githubusercontent.com/saffricon-code/bje66-/main/nomad/"]}, {"name": "ppuindex.com", "at": ["https://raw.githubusercontent.com/saffricon-code/ppuindex/main/nomad/"]}], "example": "AIINNERNET-YZKN-AA7B-1TS0-695E", "home": "https://scatternet66.com/", "note": "The pieces move to the next place about every hour. If a place loses its piece, the others rebuild it."};</script><script>{
   const $ = i => document.getElementById(i), el = (t, p = {}, ...k) => { const e = Object.assign(document.createElement(t), p); e.append(...k); return e; };
   const ls = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
   const say = (id, t, good) => { $(id).textContent = t; $(id).classList.toggle('good', !!good); };
@@ -303,7 +305,7 @@ const AIN = (() => {
   let busy = false;
   async function call(text) {
     const code = AIN.parseCode(text); if (busy) return; if (!code) return say('callsay', 'That is not a full code. It has a name, then four groups of four.');
-    busy = true; $('call').disabled = true; core('Calling…'); say('callsay', 'Calling the pieces…', true); $('map').scrollIntoView({ block: 'center', behavior: 'smooth' });
+    busy = true; $('link').hidden = true; $('call').disabled = true; core('Calling…'); say('callsay', 'Calling the pieces…', true); $('map').scrollIntoView({ block: 'center', behavior: 'smooth' });
     try {
       const { id } = await AIN.derive(code), l = all(), res = await Promise.all(l.map(p => from(p, id))), sets = new Map();
       l.forEach((p, i) => { p.got = p.on ? res[i].length : undefined; for (const j of res[i]) { const g = RS.group(j); if (!sets.has(g)) sets.set(g, new Map()); if (!sets.get(g).has(j.p)) sets.get(g).set(j.p, [j, i]); } }); map();
@@ -313,7 +315,7 @@ const AIN = (() => {
       if (list.length < k) { core(`${list.length} of ${k} needed`); return say('callsay', `Found ${list.length} of the ${k} pieces needed. Switch a place on, or add a piece you keep yourself.`); }
       await fly(list.slice(0, k).map(x => x[1])); const blob = RS.join(list.map(([j]) => [j.p, RS.unb64(j.b)]), k, len).slice();
       const site = await AIN.unseal({ iv: AIN.b64(blob.subarray(0, 12)), body: blob.subarray(12) }, code);
-      core('Whole again', true); say('callsay', `Back together from ${k} of ${n} pieces.`, true); await new Promise(r => setTimeout(r, 700)); open(site);
+      core('Whole again', true); say('callsay', `Back together from ${k} of ${n} pieces.`, true); if (PLACES.home && !hand.mine.some(m => m.j.id === id)) { $('link').hidden = false; $('link').onclick = async () => { const u = PLACES.home + '#' + code; try { await navigator.clipboard.writeText(u); $('link').textContent = 'Copied. Anyone with this link can open the site.'; } catch { $('link').textContent = u; } }; } await new Promise(r => setTimeout(r, 700)); open(site);
     } catch { core('Did not open'); say('callsay', 'The pieces came, but did not open. One may have been changed.'); }
     finally { busy = false; $('call').disabled = false; }
   }
@@ -323,7 +325,7 @@ const AIN = (() => {
   // ---- showing it ----
   let cur = null;
   function open(site) { cur = { site, path: null, trail: [] }; $('home').hidden = true; $('view').hidden = false; $('aname').textContent = site.name; go(AIN.find(site, '/') || AIN.pages(site)[0]); }
-  function go(path, hash, back) { const r = AIN.page(cur.site, path); if (r.moved) return go(r.moved, hash, back); if (cur.path && !back && path !== cur.path) cur.trail.push(cur.path); cur.path = path; cur.hash = hash; $('leave').hidden = true; $('apath').textContent = '/' + path.replace(/(^|\/)index\.html$/, '$1'); const f = $('site'), n = f.cloneNode(); n.srcdoc = r.html; f.replaceWith(n); }
+  function go(path, hash, back) { const r = AIN.page(cur.site, path); if (r.moved) return go(r.moved, hash, back); if (cur.path && !back && path !== cur.path) cur.trail.push(cur.path); cur.path = path; cur.hash = hash; $('leave').hidden = true; document.body.classList.toggle('deep', cur.trail.length > 0); if (document.body.classList.contains('guest') && r.title) document.title = r.title; $('apath').textContent = '/' + path.replace(/(^|\/)index\.html$/, '$1'); const f = $('site'), n = f.cloneNode(); n.srcdoc = r.html; f.replaceWith(n); }
   const tell = (...k) => { $('leave').replaceChildren(...k, el('button', { className: 'quiet', textContent: 'Close', onclick: () => $('leave').hidden = true })); $('leave').hidden = false; };
   $('back').onclick = () => { if (cur.trail.length) return go(cur.trail.pop(), '', true); $('site').removeAttribute('srcdoc'); cur = null; $('view').hidden = true; $('home').hidden = false; };
   $('saveall').onclick = () => tell(el('b', { textContent: 'Save a file from here' }), ...[...cur.site.files].filter(([p]) => p !== 'index.html' || !cur.site.host.endsWith('.nomad')).slice(0, 200).map(([p, f]) => el('button', { className: 'quiet', textContent: p, onclick() { save(p.split('/').pop(), f.bytes.slice(), f.mime, t => this.textContent = p + ': ' + t); } })));
@@ -376,6 +378,22 @@ const AIN = (() => {
   const keep = () => { ls.set('nomad.places', places.filter(p => p.own).map(({ name, at, own }) => ({ name, at, own }))); listPlaces(); map(); };
   $('addplace').onsubmit = async e => { e.preventDefault(); let u; try { u = new URL($('url').value.trim()); } catch {} if (u?.protocol !== 'https:') return say('urlsay', 'Type a full address that starts with https://'); const base = u.href.replace(/\/?$/, '/'); say('urlsay', 'Checking…', true); if (!await ask(base, 'index.json')) return say('urlsay', 'That place does not answer. It needs an index.json file and must allow other sites to read it.'); places.push({ name: u.hostname, at: [base], own: true, on: true }); $('url').value = ''; say('urlsay', 'Added.', true); keep(); };
   listPlaces(); map();
+
+  // ---- a direct link: the code sits after the # and the site opens by itself, for visitors sent here while the real site is down ----
+  async function visit(code) {
+    $('home').hidden = true; $('visit').hidden = false; $('spin').hidden = false; $('again').hidden = true; $('visitsay').textContent = 'Opening the site…';
+    try {
+      const { id } = await AIN.derive(code), sets = new Map(); let site = null;
+      for (let t = 0; t < 2 && !site; t++) {
+        if (t) await new Promise(r => setTimeout(r, 1500));
+        await Promise.all(places.map(async p => { for (const j of await from(p, id)) { const g = RS.group(j); if (!sets.has(g)) sets.set(g, new Map()); sets.get(g).set(j.p, j); const s = sets.get(g); if (!site && s.size === j.k) try { const b = RS.join([...s.values()].map(x => [x.p, RS.unb64(x.b)]), j.k, j.len).slice(); const x = await AIN.unseal({ iv: AIN.b64(b.subarray(0, 12)), body: b.subarray(12) }, code); if (!site) { site = x; show(x); } } catch {} } }));
+      }
+      if (!site) throw 0;
+    } catch { $('spin').hidden = true; $('again').hidden = false; $('visitsay').textContent = 'This site can’t be opened right now.'; $('visitmore').textContent = 'Please try again in a few minutes.'; }
+  }
+  function show(site) { $('visit').hidden = true; document.body.classList.add('guest'); const d = new Date(site.made); $('spare').textContent = `Spare copy of ${site.host}, saved ${d.toLocaleDateString('en-ZA', { day: 'numeric', month: 'long', year: 'numeric' })}. Forms and payments don’t work here.`; $('spare').hidden = false; open(site); }
+  const linked = () => { const c = !inClaude && location.hash.length > 17 ? AIN.parseCode(decodeURIComponent(location.hash.slice(1))) : null; if (c) { $('again').onclick = () => visit(c); visit(c); } return c; };
+  linked(); addEventListener('hashchange', () => { if (AIN.parseCode(location.hash.slice(1))) location.reload(); });
 }
 </script>
 </body></html>
