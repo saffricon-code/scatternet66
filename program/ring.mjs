@@ -15,7 +15,7 @@ export function unpack(key, what, b) { const d = createDecipheriv('aes-256-gcm',
 export class Ring {
   // me: { id, name, key } as kept in device.json. urls(): the addresses at which this device may be reached.
   constructor({ store, me, urls = () => [], about = () => ({}), log = () => {}, extra = {}, pace = {} }) {
-    Object.assign(this, { about, quarter: QUARTER, up: ALIVE, gone: GONE, greetEvery: 20000, settle: 3 * 6e4, ...pace, store, me, urls, log, extra, key: Buffer.from(me.key, 'hex'), seen: new Map(), good: new Map(), bad: new Map(), skew: new Map(), nonces: new Map(), waiting: new Map(), jobs: new Map(), have: new Map(), direct: new Set(), invites: new Map(), cache: new Map(), on: false, moved: 0, since: Date.now() });
+    Object.assign(this, { about, quarter: QUARTER, patience: 8000, up: ALIVE, gone: GONE, greetEvery: 20000, settle: 3 * 6e4, ...pace, store, me, urls, log, extra, key: Buffer.from(me.key, 'hex'), seen: new Map(), good: new Map(), bad: new Map(), skew: new Map(), nonces: new Map(), waiting: new Map(), jobs: new Map(), have: new Map(), direct: new Set(), invites: new Map(), cache: new Map(), on: false, moved: 0, since: Date.now() });
     store.onChange = (keys, fromRing) => { if (!fromRing) this.tell(keys); if (keys.some(k => k.startsWith('hid:') || k.startsWith('dev:'))) this.soon(); this.changed?.(keys); };
     store.onPiece = () => { this.sumHave = null; };
   }
@@ -98,11 +98,12 @@ export class Ring {
     return this.turning = (async () => {
       const s = this.store, out = { got: 0, rebuilt: 0, let_go: 0, waiting: 0, short: 0 }, ring = this.members(), slot = this.slot(); await Promise.allSettled(this.others().filter(d => this.alive(d.id)).map(async d => { const h = (await this.call(d.id, { op: 'have' })).head.have || {}; this.have.set(d.id, { sum: null, l: h }); }));
       const ids = new Map(this.wanted());
-      for (const [id, { n, t }] of ids) for (let p = 0; p < n; p++) {
-        const f = `${id}.${p}.json`, home = this.homes(id, p, ring, slot), h = s.held.get(f); if (h && h.t > t && Date.now() - h.at < 36e5) continue; // a newer version is being put online right now
-        if (home.includes(this.me.id)) { if (s.has(f, t)) continue; const how = await this.fetch(f, t); if (how) { await s.putPiece(f, how.text); out[how.made ? 'rebuilt' : 'got']++; } else out.short++; }
+      const jobs = []; for (const [id, { n, t }] of ids) for (let p = 0; p < n; p++) jobs.push([id, p, t]); const one = async ([id, p, t]) => {
+        const f = `${id}.${p}.json`, home = this.homes(id, p, ring, slot), h = s.held.get(f); if (h && h.t > t && Date.now() - h.at < 36e5) return; // a newer version is being put online right now
+        if (home.includes(this.me.id)) { if (s.has(f, t)) return; const how = await this.fetch(f, t); if (how) { await s.putPiece(f, how.text); out[how.made ? 'rebuilt' : 'got']++; } else out.short++; }
         else if (s.has(f) && home.every(d => this.alive(d) && this.have.get(d)?.l[f] === t)) { s.dropPiece(f); out.let_go++; } else if (h) out.waiting++;
-      }
+      };
+      await Promise.all([1, 2, 3].map(async () => { while (jobs.length) await one(jobs.shift()); })); // three at a time, so one slow device doesn't hold up the rest
       for (const [f, m] of [...s.held]) { const id = f.slice(0, 32); if (!ids.has(id) && (s.rows.has('hid:' + id) || Date.now() - m.at > 36e5)) s.dropPiece(f); } // pieces of a site that was taken down, or that never became a site
       for (const id of [...this.cache.keys()]) if (!s.held.has(id) && !ids.has(id.slice(0, 32))) this.cache.delete(id);
       this.moved = Date.now(); this.lastTurn = out; if (out.waiting && !this.oncemore) this.soon(Math.min(15000, this.quarter / 5)); // looks again shortly, once the next homes have had time to fetch
@@ -110,21 +111,23 @@ export class Ring {
     })().finally(() => { this.turning = null; if (this.oncemore) { this.oncemore = false; this.soon(200); } });
   }
   async ask(id, f, t) { try { const a = await this.call(id, { op: 'get', f }, NONE, 9e4); if (!a.body?.length) return null; const text = a.body.toString('utf8'), j = JSON.parse(text); return await RS.check(j) && RS.file(j) === f && (t === undefined || (j.t || 0) === t) ? { text, j } : null; } catch { return null; } }
+  // Asks the holders one after the other. When one is slow to answer, the next is asked as well, and the first good piece wins.
+  race(ids, f, t, patience = this.patience || 8000) { return new Promise(done => { let i = 0, open = 0, over = false; const next = () => { clearTimeout(timer); if (over) return; if (i >= ids.length) { if (!open) { over = true; done(null); } return; } const id = ids[i++]; open++; timer = setTimeout(next, patience); this.ask(id, f, t).then(a => { open--; if (over) return; if (a) { over = true; clearTimeout(timer); done({ ...a, from: id }); } else next(); }); }; let timer; next(); }); }
   holders(f, t) { const l = this.others().filter(d => this.alive(d.id)), sure = l.filter(d => t === undefined ? f in (this.have.get(d.id)?.l || {}) : this.have.get(d.id)?.l[f] === t); return [...sure, ...l.filter(d => !sure.includes(d))].map(d => d.id); }
   async fetch(f, t) {
-    for (const id of this.holders(f, t)) { const a = await this.ask(id, f, t); if (a) return a; }
+    const a = await this.race(this.holders(f, t), f, t); if (a) return a;
     const [, id, p] = f.match(PIECE), w = await this.gather(id, { fast: true }); if (!w || (w.t || 0) !== t) return null; const one = [...w.got.values()][0], j = { ...one, p: +p, b: RS.b64(RS.cut(RS.whole(w), w.n, w.k)[+p]) }; return await RS.check(j) ? { text: JSON.stringify(j), j, made: true } : null;
   }
   // Any piece of any site we keep, from here or from another device. This is what a visitor's browser asks for.
   async piece(f) {
     const [, id] = f.match(PIECE) || [], w = id && this.store.json('hid:' + id); if (!w) return null; const b = this.store.has(f, w.t) && this.store.piece(f); if (b) return b; const c = this.cache.get(f); if (c?.t === w.t) return c.b;
-    for (const d of this.holders(f, w.t)) { const a = await this.ask(d, f, w.t); if (a) { const x = Buffer.from(a.text); this.cache.set(f, { t: w.t, b: x }); let n = 0; for (const v of this.cache.values()) n += v.b.length; for (const k of this.cache.keys()) { if (n < 6e7 || k === f) break; n -= this.cache.get(k).b.length; this.cache.delete(k); } return x; } } const old = this.store.piece(f); return old || null;
+    { const a = await this.race(this.holders(f, w.t), f, w.t); if (a) { const x = Buffer.from(a.text); this.cache.set(f, { t: w.t, b: x }); let n = 0; for (const v of this.cache.values()) n += v.b.length; for (const k of this.cache.keys()) { if (n < 6e7 || k === f) break; n -= this.cache.get(k).b.length; this.cache.delete(k); } return x; } } const old = this.store.piece(f); return old || null;
   }
   // Enough pieces to put one site together.
   async gather(id, { fast } = {}) {
     const w = this.store.json('hid:' + id); if (!w) return null; const pile = RS.pile(), full = () => { const s = pile.best(); return s && s.got.size >= s.k && (s.t || 0) === (w.t || 0) ? s : null; };
     for (let p = 0; p < w.n && !full(); p++) { const b = this.store.piece(`${id}.${p}.json`); if (b) try { const j = JSON.parse(b.toString('utf8')); if (await RS.check(j)) pile.add(j, this.me.id); } catch {} }
-    for (let p = 0; p < w.n && !full(); p++) { const f = `${id}.${p}.json`; if (this.store.has(f, w.t)) continue; for (const d of this.holders(f, w.t)) { const a = await this.ask(d, f, w.t); if (a) { pile.add(a.j, d); break; } } }
+    for (let p = 0; p < w.n && !full(); p++) { const f = `${id}.${p}.json`; if (this.store.has(f, w.t)) continue; const a = await this.race(this.holders(f, w.t), f, w.t); if (a) pile.add(a.j, a.from); }
     const s = full(); if (s) return s; const any = pile.best(); return !fast && any && any.got.size >= any.k ? any : null;
   }
   // For the map on the front page: every piece is shown at one device that is up and holds it.
@@ -139,7 +142,7 @@ export class Ring {
   static async join(code, me) { const v = Ring.readInvite(code); if (!v) throw new Error('That is not a full joining code.'); const k = sha(v.secret); let err; for (const u of v.urls) try { const r = await fetch(u.replace(/\/$/, '') + '/ring/join', { method: 'POST', redirect: 'error', signal: AbortSignal.timeout(15000), body: pack(k, 'join', { id: me.id, name: me.name }) }); if (!r.ok) { err = new Error('The code was refused. It works once, for 15 minutes. Make a new one.'); continue; } return { ...unpack(k, 'welcome', Buffer.from(await r.arrayBuffer())).head, url: u }; } catch (e) { err ||= new Error('The other device could not be reached from here.'); } throw err; }
   // After a device is put out, the others get a new key, so the old one no longer opens anything between them.
   async remove(id) { const d = this.store.json('dev:' + id); if (!d || id === this.me.id) throw new Error('That device can’t be taken out from here.'); await this.store.del('dev:' + id); await this.flush(); this.have.delete(id); this.seen.delete(id); const key = randomBytes(32).toString('hex'), left = this.others(), r = await Promise.allSettled(left.map(x => this.call(x.id, { op: 'rekey', key }))); this.extra.rekey?.(key); return { missed: left.filter((_, i) => r[i].status === 'rejected').map(x => x.name) }; }
-  rekey(key) { this.key = Buffer.from(key, 'hex'); this.me.key = key; }
+  rekey(key) { this.key = Buffer.from(key, 'hex'); this.me.key = key; this.bad.clear(); for (const l of this.waiting.values()) for (const w of [...l]) w({ head: { none: 1 } }); for (const j of this.jobs.values()) j.no(new Error('new key')); this.jobs.clear(); } // open lines still speak under the old key, so they are closed
 
   start() {
     this.on = true; this.publish(); const loop = async (f, ms) => { while (this.on) { try { await f(); } catch (e) { this.log(e.message); } await wait(typeof ms === 'function' ? ms() : ms); } };
