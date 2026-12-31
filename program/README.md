@@ -34,17 +34,13 @@ Visitors come in through the devices that can be reached. Put two of those in yo
 
 **Windows:** install Node from nodejs.org, then double-click `START.bat`.
 **Linux or Mac:** `node scatter66.mjs start`, then open the address it shows.
-**A rented Linux server:** put this folder in `/opt/scatternet66`, then run these, with your own desk number:
+**A rented Linux server:** one line, with your own desk number:
 
-    sudo node scatter66.mjs install
-    sudo node scatter66.mjs approve YOUR-DESK-NUMBER --owner
-    sudo node scatter66.mjs bring
-    sudo node scatter66.mjs home scatternet66.com --agree
-    sudo node scatter66.mjs status
+    curl -fsSL https://scatternet66.com/server.sh | sudo sh -s -- scatternet66.com YOUR-DESK-NUMBER agree
 
-`install` makes it start by itself, also after a power cut. `--agree` accepts the terms of Let's Encrypt (letsencrypt.org/repository). `status` shows the number address to put in your domain's A records.
+It installs Node and the program, makes it start by itself (also after a power cut), approves your phone, brings your sites over, and shows the number address to put in your domain's A records. The word `agree` accepts the terms of Let's Encrypt (letsencrypt.org/repository). The same line brings the program up to date later.
 
-**Another device:** on the desk, tap Add a device, and type the code on the new device. It works once, for 15 minutes. A new device can get the program from `https://YOUR-ADDRESS/program.zip`.
+**Another device:** on the desk, tap Add a device, and type the code on the new device. For another rented server, use the same line with only the code after `--`. It works once, for 15 minutes. A new device can get the program from `https://YOUR-ADDRESS/program.zip`.
 
 ## When everything else is gone
 

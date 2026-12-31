@@ -26,7 +26,7 @@ const when = d => new Date(d).toLocaleString('en-ZA', { timeZone: 'Africa/Johann
 const js = async (u, ms = 30000) => { try { const r = await fetch(u, { signal: AbortSignal.timeout(ms) }); return r.ok ? await r.json() : null; } catch { return null; } };
 // Where the pieces and the list are today. Only used by "bring", to move everything over once.
 const FROM = { list: 'https://raw.githubusercontent.com/saffricon-code/scatternet66/main/net.json', cloud: 'https://scatternet66.saffricon.workers.dev/' };
-const FILES = ['scatter66.mjs', 'place.mjs', 'ring.mjs', 'store.mjs', 'claude.mjs', 'cert.mjs', 'door.mjs', 'alert.mjs', 'oldnet.mjs', 'mainline.mjs', 'rs.js', 'engine.js', 'hosting.js', 'desk.html', 'opener.html', 'chat.html', 'README.md', 'START.bat', 'start.sh'];
+const FILES = ['scatter66.mjs', 'place.mjs', 'ring.mjs', 'store.mjs', 'claude.mjs', 'cert.mjs', 'door.mjs', 'alert.mjs', 'oldnet.mjs', 'mainline.mjs', 'rs.js', 'engine.js', 'hosting.js', 'desk.html', 'opener.html', 'chat.html', 'README.md', 'START.bat', 'start.sh', 'server.sh'];
 
 export class Place {
   constructor({ data, ports = [[80, 6600], [443, 6643]], bind, office = OFFICE, lookup, outsidePorts = [80, 443], router = true, dht = {}, oldnet = true, from = FROM, quick = false, look, lan = false, hidden = false, pace, log } = {}) {
@@ -89,6 +89,7 @@ export class Place {
       if (q.method !== 'GET' && q.method !== 'HEAD') return send(404, 'Not found'); let m;
       if ((m = p.match(/^\/at\/([0-9a-f]{16})\/(index\.json|pieces\/(.+))$/))) { if (m[3]) { const b = PIECE.test(m[3]) ? await this.ring.piece(m[3]) : null; return b ? send(200, b, 'application/json', { 'access-control-allow-origin': '*' }) : json({ error: 'Not found' }, 404); } const id = u.searchParams.get('id') || '', l = HEX.test(id) ? this.ring.shown(m[1], id) : []; return json({ place: this.store.json('dev:' + m[1])?.name || '', pieces: l }); }
       if (p === '/status') return json(this.health()); if (p === '/program.zip') return send(200, this.zip(), 'application/zip', { 'content-disposition': 'attachment; filename="scatternet66-program.zip"' });
+      if (p === '/server.sh') return send(200, page('server.sh'));
       if (local && p === '/') return html(page('desk.html').replace('"@CFG@"', () => inPage({ api: '', home: this.homeUrl(), local: base, token: this.token, own: true })), { 'x-frame-options': 'DENY' });
       const name = p.replace(/^\/|\/$/g, ''), first = p.split('/')[1]?.toLowerCase(), byName = this.records().find(r => r.open && r.name === first);
       // By a bare number address there is no secure page, so the browser can't unlock pieces itself. The device then shows the site, boxed off from everything else.
