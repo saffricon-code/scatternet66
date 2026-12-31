@@ -51,12 +51,12 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const here = dirname(fileURLToPath(import.meta.url)), [, , cmd, site, given] = process.argv, KEY = process.env.OLDNET_KEY_FILE || join(here, 'owner-key.json');
   const LIST = 'https://raw.githubusercontent.com/saffricon-code/scatternet66/main/net.json', local = join(here, 'net.json');
   const getList = async () => { try { const r = await fetch(LIST, { signal: AbortSignal.timeout(20000) }); if (r.ok) { const t = await r.text(); JSON.parse(t); writeFileSync(local, t); } } catch {} return JSON.parse(readFileSync(local, 'utf8')); };
-  const connect = async () => { const net = new Mainline(), n = await net.join(); if (!n) throw new Error('The old network did not answer. This connection may block it.'); console.log('Joined the old network. First computers met:', n); return net; };
+  const FRIENDS = join(here, 'friends.json'), connect = async () => { let friends = []; try { friends = JSON.parse(readFileSync(FRIENDS, 'utf8')); } catch {} const net = new Mainline({ friends }), n = await net.join(); if (!n) throw new Error('The old network did not answer. This connection may block it.'); console.log('Joined the old network. First computers met:', n); return net; };
   const round = async () => {
     if (!existsSync(KEY)) { const k = newKey(); writeFileSync(KEY, JSON.stringify({ note: 'Private. Never share this file.', pub: k.pub.toString('hex'), secret: k.secret.toString('hex') }), { mode: 0o600 }); }
     const j = JSON.parse(readFileSync(KEY, 'utf8')), key = { pub: Buffer.from(j.pub, 'hex'), secret: Buffer.from(j.secret, 'hex') }, list = await getList(), net = await connect(); console.log('Public address (not secret):', j.pub);
     for (const s of list.ai) { const b = await sealed(list, s.id); if (!b) { console.log(s.host + ': too few pieces answered'); continue; } const r = await scatter(net, key, s.id, b); console.log(`${s.host}: ${b.length} locked bytes, ${r.n} slices, any ${r.k} rebuild it. Copies taken by strangers' computers: ${r.copies.join(', ')}`); }
-    console.log(`Spoke to ${net.met.size} computers with ${net.sent} small messages.`); net.leave();
+    console.log(`Spoke to ${net.met.size} computers with ${net.sent} small messages.`); writeFileSync(FRIENDS, JSON.stringify(net.friendsNow())); net.leave();
   };
   if (cmd === 'scatter') await round();
   else if (cmd === 'keep') for (;;) { await round().catch(e => console.log('Skipped this hour:', e.message)); const now = Date.now(); await new Promise(r => setTimeout(r, HOUR - now % HOUR + 6e4 + Math.random() * 24e4)); }
