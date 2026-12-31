@@ -60,12 +60,12 @@ export class Place {
   // "behind": a hosting company stands in front, takes care of the certificates and passes visitors on. Its word is taken for who the visitor is,
   // and nobody who came through it can ever count as "this device itself".
   async serve(q, a, secure) {
-    if (this.behind) secure = true; const passed = this.behind && ['x-forwarded-for', 'forwarded', 'x-forwarded-host', 'x-forwarded-proto', 'via', 'x-real-ip'].some(h => q.headers[h] !== undefined);
+    if (this.behind) secure = true; const called = this.behind && String(q.headers['x-forwarded-host'] || '').split(',')[0].trim() || q.headers.host; if (this.behind && !this.met) { this.met = true; this.log('the front passes on: ' + Object.keys(q.headers).filter(h => /^x-|forward|host|via/.test(h)).join(', ')); } const passed = this.behind && ['x-forwarded-for', 'forwarded', 'x-forwarded-host', 'x-forwarded-proto', 'via', 'x-real-ip'].some(h => q.headers[h] !== undefined);
     const send = (status, body = '', type = 'text/plain; charset=utf-8', more = {}) => { a.writeHead(status, { 'content-type': type, 'x-content-type-options': 'nosniff', ...more }); a.end(q.method === 'HEAD' ? undefined : body); }, json = (x, status = 200) => send(status, JSON.stringify(x), 'application/json', { 'access-control-allow-origin': '*', 'cache-control': 'no-store' }), html = (t, more) => send(200, t, 'text/html; charset=utf-8', { 'cache-control': 'no-cache', ...more }), go = (to, code = 302) => send(code, '', 'text/plain', { location: to });
     const read = async max => { let n = 0; const l = []; for await (const c of q) { if ((n += c.length) > max) { q.destroy(); throw new Error('too large'); } l.push(c); } return Buffer.concat(l); };
     try {
       if (!this.wide && !LOOP.includes(q.socket.remoteAddress)) return q.socket.destroy(); // until it is set up, only this device itself is answered
-      const host = hostOf(q.headers.host); let u; try { u = new URL(q.url, 'http://x'); } catch { return send(400, 'Not a valid address'); } const p = u.pathname, near = LOOP.includes(q.socket.remoteAddress) && !passed, local = near && (host === 'localhost' || host === '127.0.0.1') && (!secure || this.behind);
+      const host = hostOf(called); let u; try { u = new URL(q.url, 'http://x'); } catch { return send(400, 'Not a valid address'); } const p = u.pathname, near = LOOP.includes(q.socket.remoteAddress) && !passed, local = near && (host === 'localhost' || host === '127.0.0.1') && (!secure || this.behind);
       // Strangers may knock, but not fill this device's memory or keep it busy: large messages only from devices we know, and 900 requests a minute at most.
       const ip = this.behind && String(q.headers['x-forwarded-for'] || '').split(',').pop().trim() || q.socket.remoteAddress, now = Date.now(); if (now - (this.minute?.at || 0) > MIN) this.minute = { at: now, n: new Map() }; const n = (this.minute.n.get(ip) || 0) + 1; this.minute.n.set(ip, n); if (n > 900 && !near && !(this.known.get(ip) > now - HOUR)) return send(429, 'Too many requests. Try again in a minute.', undefined, { 'retry-after': '60' });
       if (p === '/ring' && q.method === 'POST' && Number(q.headers['content-length'] || 1e9) > 3e5 && !(this.known.get(ip) > now - HOUR)) return send(413, 'Too large');
@@ -79,7 +79,7 @@ export class Place {
       if (!secure && !local && !direct && this.certFor(host)) return go(`https://${host}${this.outsidePorts[1] === 443 ? '' : ':' + this.outsidePorts[1]}${q.url}`, 301);
       if (mine && !atHome) return await this.website(q, send, go, mine, p, u);
       if (atHome && host !== this.home) return go(`http${secure ? 's' : ''}://${this.home}${q.url}`, 301);
-      const base = local ? `http://${q.headers.host}/` : direct ? `http${secure ? 's' : ''}://${q.headers.host}/` : this.homeUrl();
+      const base = local ? `http://${called}/` : direct ? `http${secure ? 's' : ''}://${called}/` : this.homeUrl();
 
       if (/^\/(host|desk|s)\//.test(p)) {
         if (p === '/host/' || p === '/host/index.html') return local ? go('/') : secure || this.quick ? html(page('desk.html').replace('"@CFG@"', () => inPage({ api: '', home: base, own: true })), { 'x-frame-options': 'DENY' }) : send(503, 'The desk opens once this website has its security certificate. That usually takes a few minutes.');
