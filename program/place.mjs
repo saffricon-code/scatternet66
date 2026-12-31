@@ -77,6 +77,8 @@ export class Place {
       const www = host.replace(/^www\./, ''), atHome = www === this.home, mine = this.records().find(r => r.open && (this.isOwn(r) && r.host === www || this.home && host === `${r.name}.${this.home}`)), direct = isIp(host);
       if (!local && !atHome && !mine && !direct) return send(421, 'There is no website for this name here.');
       if (!secure && !local && !direct && this.certFor(host)) return go(`https://${host}${this.outsidePorts[1] === 443 ? '' : ':' + this.outsidePorts[1]}${q.url}`, 301);
+      // www goes on to the plain name, once the plain name is known to lead here too. If only www was pointed here, it is answered as it is.
+      if (mine && host !== www && host.startsWith('www.') && (this.behind ? this.points?.[www]?.ok : this.certFor(www))) return go(`https://${www}${this.behind || this.outsidePorts[1] === 443 ? '' : ':' + this.outsidePorts[1]}${q.url}`, 301);
       if (mine && !atHome) return await this.website(q, send, go, mine, p, u);
       if (atHome && host !== this.home) return go(`http${secure ? 's' : ''}://${this.home}${q.url}`, 301);
       const base = local ? `http://${called}/` : direct ? `http${secure ? 's' : ''}://${called}/` : this.homeUrl();
