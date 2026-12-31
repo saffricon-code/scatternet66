@@ -5,7 +5,7 @@ The front door of a scattered net. Type a code and a locked website comes back t
 ## How it works
 
 - Each site is locked, cut into 3 pieces and spread. Any 2 pieces rebuild it, and the places can't read what they carry.
-- The pieces sit in the `nomad` folder of aiinnernet.com, bje66.com and ppuindex.com and move along every hour. Cloudflare keeps a sealed copy of every piece as well, and starts the moves.
+- The pieces sit in the `nomad` folder of aiinnernet.com, bje66.com and ppuindex.com and move along every 15 minutes. Cloudflare keeps a sealed copy of every piece as well, and starts the moves.
 - When a site changes, its spare copy is made again a day later. The wait keeps a mistake or a break-in on the real site out of the spare copy. To copy at once: Actions, Nomad hop, Run workflow, tick the box.
 - A lost or damaged piece is rebuilt from the others.
 
