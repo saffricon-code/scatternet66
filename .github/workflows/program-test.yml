@@ -1,0 +1,34 @@
+name: Program test
+# Tests the program on the real old network. Only started by hand.
+# One machine scatters the signed map and the locked texts with a throw-away key. A second, fresh machine gets only the public address.
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  scatter:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs: { public: "${{ steps.go.outputs.public }}" }
+    steps:
+      - uses: actions/checkout@v6
+      - run: node program/test.mjs
+      - id: go
+        run: |
+          node program/scatter66.mjs scatter
+          echo "public=$(node -p "JSON.parse(require('fs').readFileSync('program/my-data/owner-key.json')).pub")" >> "$GITHUB_OUTPUT"
+          rm -r program/my-data
+  find:
+    needs: scatter
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env: { PUBLIC: "${{ needs.scatter.outputs.public }}", SHORT: "1" }
+    steps:
+      - uses: actions/checkout@v6
+      - run: |
+          cd program
+          node scatter66.mjs map "$PUBLIC"
+          node scatter66.mjs restore bje66.com "$PUBLIC" back/bje66
+          node scatter66.mjs restore ppuindex.com "$PUBLIC" back/ppuindex
+          node scatter66.mjs read saffricon.com "$PUBLIC"
+          find back -type f | xargs ls -l | awk '{print $5, $9}'

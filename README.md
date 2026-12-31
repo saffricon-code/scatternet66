@@ -15,6 +15,10 @@ Each scattered site has its own folder here, such as `scatternet66.com/bje66.com
 
 The watchman in Cloudflare checks the sites every 10 minutes. It posts an issue here when a site goes down, when the moves get stuck, or when the GitHub key is about to run out.
 
+## Hosting
+
+At `scatternet66.com/host/` an approved phone or computer can put a website online. It is locked and cut on that device before it is sent. A public site opens at `scatternet66.com/its-name` and Claude can show it. A site for "only people with the link" can't be read by the place that stores it. These sites are stored at Cloudflare, not in this repository.
+
 ## In Claude
 
 With the Scatternet66 connector, ask Claude to show a site, to answer from it, or whether everything is working.
@@ -23,6 +27,7 @@ With the Scatternet66 connector, ask Claude to show a site, to answer from it, o
 
 - `index.html`: the page where a code is typed. `chat.html`: the same thing inside a Claude chat.
 - `net.json`: the public list of places and sites. Only public websites belong in it.
+- `404.html`: opens hosted sites at their plain addresses. `host/`: the hosting desk. `program/`: the program for a device of your own.
 - `.github/workflows/alert.yml`: posts the watchman's messages.
 
 © 2026. Property of BJ Engelbrecht. All rights reserved.

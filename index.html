@@ -17,7 +17,7 @@ input,textarea,select{font:16px/1.45 Archivo,system-ui,sans-serif;width:100%;min
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
 <style>#visit{min-height:100dvh;display:grid;place-content:center;gap:14px;padding:24px;text-align:center;max-width:520px;margin:0 auto}#visit i{display:block;width:46px;height:46px;margin:0 auto;border:5px solid var(--line);border-top-color:var(--lime);border-radius:50%;animation:turn 1s linear infinite}@keyframes turn{to{transform:rotate(1turn)}}</style>
-<section id="visit" hidden><i id="spin"></i><h2 id="visitsay" role="status">Opening the site…</h2><p class="soft" id="visitmore">This is a spare copy, put back together from several places.</p><button id="again" hidden>Try again</button></section>
+<section id="visit" hidden><i id="spin"></i><h2 id="visitsay" role="status">Opening the site…</h2><p class="soft" id="visitmore">It is being put together from its pieces.</p><button id="again" hidden>Try again</button></section>
 <main id="home">
 <style>
 .hero{padding-block:22px 30px;display:grid;gap:14px}.hero>p{font-size:18px;color:var(--soft)}
@@ -54,7 +54,7 @@ input,textarea,select{font:16px/1.45 Archivo,system-ui,sans-serif;width:100%;min
 </div></section>
 <section class="band"><div class="wrap"><h2>Places</h2><p class="soft" style="margin-top:8px" id="placesay"></p><ul id="placelist" style="margin-top:12px"></ul>
 <form id="addplace" class="stack" hidden><label for="url">Add a place of your own</label><input id="url" inputmode="url" autocomplete="off" autocapitalize="off" placeholder="https://mysite.com/nomad/"><button class="quiet">Add place</button><div class="say" id="urlsay" role="status"></div></form></div></section>
-<footer class="wrap small soft" style="padding-block:20px 28px">© 2026. Property of BJ Engelbrecht. All rights reserved.</footer>
+<footer class="wrap small soft" style="padding-block:20px 28px"><p style="margin-bottom:10px"><a href="/host/" style="color:var(--lime)">Hosting desk</a></p>© 2026. Property of BJ Engelbrecht. All rights reserved.</footer>
 </main>
 <style>
 #view{height:100dvh;display:flex;flex-direction:column}#bar{display:flex;gap:8px;padding:7px 8px;align-items:center}#bar div{flex:1;background:var(--deep);border-radius:12px;padding:6px 12px;font-size:14px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#spare{background:var(--deep);color:var(--soft);font-size:14px;line-height:1.35;padding:7px 14px;text-align:center}.guest #bar{display:none}.guest.deep #bar{display:flex}.guest #saveall{display:none}.guest #stage{margin:0;border-radius:0}#stage{flex:1;position:relative;margin:0 8px 8px;border-radius:14px;overflow:hidden;background:#fff}#stage iframe{position:absolute;inset:0;width:100%;height:100%;border:0}#leave{position:absolute;inset:auto 8px 8px;background:var(--bg);border-radius:12px;padding:12px;display:grid;gap:10px;overflow-wrap:anywhere;max-height:70%;overflow:auto}#leave a{color:var(--lime)}
@@ -277,7 +277,7 @@ globalThis.AIN = (() => {
   const pages = site => [...site.files.keys()].filter(isPage).sort((a, b) => (b === 'index.html') - (a === 'index.html') || a.split('/').length - b.split('/').length || a.localeCompare(b));
   return { cleanHost, slug, newCode, parseCode, derive, seal, unseal, unzip, sort, page, words, pages, where, find, isPage, b64, unb64 };
 })();
-</script><script>const PLACES={"list": [{"name": "aiinnernet.com", "at": ["https://raw.githubusercontent.com/saffricon-code/Aiinnernet-/main/nomad/"]}, {"name": "bje66.com", "at": ["https://raw.githubusercontent.com/saffricon-code/bje66-/main/nomad/"]}, {"name": "ppuindex.com", "at": ["https://raw.githubusercontent.com/saffricon-code/ppuindex/main/nomad/"]}, {"name": "Cloudflare", "at": ["https://scatternet66.saffricon.workers.dev/nomad/"]}], "example": "AIINNERNET-YZKN-AA7B-1TS0-695E", "home": "https://scatternet66.com/", "note": "The pieces move to the next place about every 15 minutes. If a place loses its piece, the others rebuild it."};</script><script>{
+</script><script>const PLACES={"list": [{"name": "aiinnernet.com", "at": ["https://raw.githubusercontent.com/saffricon-code/Aiinnernet-/main/nomad/"]}, {"name": "bje66.com", "at": ["https://raw.githubusercontent.com/saffricon-code/bje66-/main/nomad/"]}, {"name": "ppuindex.com", "at": ["https://raw.githubusercontent.com/saffricon-code/ppuindex/main/nomad/"]}, {"name": "Cloudflare", "at": ["https://scatternet66.saffricon.workers.dev/nomad/", "https://scatternet66.saffricon.workers.dev/host/"]}], "names": "https://scatternet66.saffricon.workers.dev/s/", "example": "AIINNERNET-YZKN-AA7B-1TS0-695E", "home": "https://scatternet66.com/", "note": "The pieces move to the next place about every 15 minutes. If a place loses its piece, the others rebuild it."};</script><script>{
   const $ = i => document.getElementById(i), el = (t, p = {}, ...k) => { const e = Object.assign(document.createElement(t), p); e.append(...k); return e; };
   const ls = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
   const say = (id, t, good) => { $(id).textContent = t; $(id).classList.toggle('good', !!good); };
@@ -305,10 +305,10 @@ globalThis.AIN = (() => {
   async function fly(from) { const n = all().length, bits = from.map(i => { const [x, y] = spot(i, n), b = el('span', { className: 'bit' }); b.style.left = x + '%'; b.style.top = y + '%'; $('map').append(b); return b; }); await new Promise(r => setTimeout(r, 60)); bits.forEach((b, i) => { b.style.left = 50 + (i % 2 ? 4 : -4) + '%'; b.style.top = 50 + (i > 1 ? 5 : -2) + '%'; }); await new Promise(r => setTimeout(r, 850)); bits.forEach(b => b.remove()); }
 
   // ---- calling the pieces ----
-  async function ask(base, f) { try { const r = await fetch(base + f + (/^https?:/.test(base) ? '?t=' + Date.now() : ''), { signal: AbortSignal.timeout(25000) }); return r.ok ? await r.json() : null; } catch { return null; } }
+  async function ask(base, f) { try { const r = await fetch(base + f + (/^https?:/.test(base) ? (f.includes('?') ? '&' : '?') + 't=' + Date.now() : ''), { signal: AbortSignal.timeout(25000) }); return r.ok ? await r.json() : null; } catch { return null; } }
   async function from(p, id) {
     if (!p.on) return []; if (p === hand) return hand.mine.filter(m => m.j.id === id).map(m => m.j);
-    for (const base of p.at) { const ix = await ask(base, 'index.json'); if (!ix) continue; const l = await Promise.all((ix.pieces || []).filter(f => String(f).startsWith(id + '.')).slice(0, 20).map(async f => { const j = await ask(base, 'pieces/' + f); return j?.id === id && await RS.check(j) ? j : null; })), out = l.filter(Boolean); if (out.length) return out; }
+    for (const base of p.at) { const ix = await ask(base, 'index.json' + (/^https?:/.test(base) ? '?id=' + id : '')); if (!ix) continue; const l = await Promise.all((ix.pieces || []).filter(f => String(f).startsWith(id + '.')).slice(0, 20).map(async f => { const j = await ask(base, 'pieces/' + f); return j?.id === id && await RS.check(j) ? j : null; })), out = l.filter(Boolean); if (out.length) return out; }
     return [];
   }
   const day = d => new Date(d).toLocaleDateString('en-ZA', { day: 'numeric', month: 'long', year: 'numeric' });
@@ -332,7 +332,7 @@ globalThis.AIN = (() => {
   if (PLACES.example) { $('try').hidden = false; $('try').onclick = () => { $('code').value = PLACES.example; call(PLACES.example); }; }
 
   // ---- showing it ----
-  let cur = null;
+  let cur = null; const hosted = s => s.host.endsWith('.scatternet66.com');
   function open(site) { cur = { site, path: null, trail: [] }; $('home').hidden = true; $('view').hidden = false; $('aname').textContent = site.name; go(AIN.find(site, '/') || AIN.pages(site)[0]); }
   function go(path, hash, back) { const r = AIN.page(cur.site, path); if (r.moved) return go(r.moved, hash, back); if (cur.path && !back && path !== cur.path) cur.trail.push(cur.path); cur.path = path; cur.hash = hash; $('leave').hidden = true; document.body.classList.toggle('deep', cur.trail.length > 0); if (document.body.classList.contains('guest') && r.title) document.title = r.title; $('apath').textContent = '/' + path.replace(/(^|\/)index\.html$/, '$1'); const f = $('site'), n = f.cloneNode(); n.srcdoc = r.html; f.replaceWith(n); }
   const tell = (...k) => { $('leave').replaceChildren(...k, el('button', { className: 'quiet', textContent: 'Close', onclick: () => $('leave').hidden = true })); $('leave').hidden = false; };
@@ -342,7 +342,7 @@ globalThis.AIN = (() => {
     const d = e.data, w = $('site').contentWindow, send = m => w.postMessage({ ain: 1, ...m }, '*'); if (!cur || e.source !== w || d?.ain !== 1) return;
     if (d.k === 'ready' && cur.hash) send({ k: 'hash', hash: cur.hash });
     if (d.k === 'go') { const t = AIN.where(cur.site, cur.path, String(d.v)); if (t.page) t.page === cur.path && t.hash ? send({ k: 'hash', hash: t.hash }) : go(t.page, t.hash); else if (t.out) tell(el('span', { textContent: 'This link leaves the site.' }), el('a', { href: t.out, target: '_blank', rel: 'noopener', textContent: t.out.slice(0, 120) })); else if (t.talk) tell(el('span', { textContent: t.talk.replace(/^\w+:/, '').split('?')[0] })); else if (t.gone || t.file) tell(el('span', { textContent: 'That page is not in this copy. Use Files to save a document.' })); }
-    if (d.k === 'form') tell(el('span', { textContent: 'Forms can only be sent on the real site.' }));
+    if (d.k === 'form') tell(el('span', { textContent: hosted(cur.site) ? 'This form can’t send from here. Please use the phone number or email address.' : 'Forms can only be sent on the real site.' }));
     if (d.k === 'fetch') { const u = String(d.v?.u || ''), t = AIN.where(cur.site, cur.path, u), f = cur.site.remote.get(u) || cur.site.files.get(t.file || t.page); send(f ? { k: 'file', i: d.v.i, mime: f.mime, bytes: f.bytes.slice().buffer } : { k: 'file', i: d.v.i }); }
   });
 
@@ -403,10 +403,16 @@ globalThis.AIN = (() => {
       if (!site) throw 0; show(site);
     } catch { $('spin').hidden = true; $('again').hidden = false; $('visitsay').textContent = 'This site can’t be opened right now.'; $('visitmore').textContent = 'Please try again in a few minutes.'; }
   }
-  function show(site) { $('visit').hidden = true; document.body.classList.add('guest'); $('spare').textContent = `Spare copy of ${site.host}, saved ${day(site.made)}. Forms and payments don’t work here.`; $('spare').hidden = false; open(site); }
+  function show(site) { $('visit').hidden = true; document.body.classList.add('guest'); $('spare').textContent = hosted(site) ? `Hosted on Scatternet66 · ${day(site.made)}` : `Spare copy of ${site.host}, saved ${day(site.made)}. Forms and payments don’t work here.`; $('spare').hidden = false; open(site); }
   const hashed = () => { try { return AIN.parseCode(decodeURIComponent(location.hash.slice(1))); } catch { return null; } };
   const linked = () => { const c = !inClaude && location.hash.length > 17 ? hashed() : null; if (c) { $('again').onclick = () => visit(c); visit(c); } return c; };
-  linked(); addEventListener('hashchange', () => { if (hashed()) location.reload(); });
+  // A hosted site has a plain address, such as scatternet66.com/koos-slaghuis. Its name is looked up and the site opens in the same way.
+  async function named() {
+    const n = PLACES.names && location.pathname.match(/^\/([a-z0-9][a-z0-9-]{1,38}[a-z0-9])\/?$/i)?.[1].toLowerCase(); if (!n || inClaude) return;
+    const go = async () => { $('home').hidden = true; $('visit').hidden = false; $('spin').hidden = false; $('again').hidden = true; $('visitsay').textContent = 'Opening the site…'; $('visitmore').textContent = 'Putting it together from its pieces.'; let r = null; for (let i = 0; i < 2 && !r; i++) try { r = await fetch(PLACES.names + n + '.json', { signal: AbortSignal.timeout(15000) }); } catch {}
+      if (r?.ok) { const j = await r.json(); $('again').onclick = go; return visit(j.code); } $('spin').hidden = true; $('again').hidden = !!r; $('visitsay').textContent = r ? 'There is no site at this address.' : 'This site can’t be opened right now.'; $('visitmore').textContent = r ? 'Check the spelling.' : 'Please try again in a few minutes.'; }; $('again').onclick = go; go();
+  }
+  if (!linked()) named(); addEventListener('hashchange', () => { if (hashed()) location.reload(); });
 }
 </script>
 </body></html>

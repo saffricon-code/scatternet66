@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Hosting desk · Scatternet66</title><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,900&family=Archivo:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0a2a54;--deep:#061c3a;--up:#12396d;--line:#2d568d;--ink:#eef4fc;--soft:#b3c7e2;--lime:#a6e22e;--onlime:#0b2408;--warn:#ffcf70}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Fraunces,Georgia,serif;line-height:1.05;margin:0;text-wrap:balance}h1{font-size:clamp(33px,8.6vw,50px);font-weight:900}h2{font-size:26px}p{margin:0}
+button,.btn{font:700 16px/1.2 Archivo,system-ui,sans-serif;min-height:46px;padding:10px 18px;border:0;border-radius:12px;background:var(--lime);color:var(--onlime);cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+.quiet{background:var(--up)!important;color:var(--ink)!important}button:disabled{opacity:.5}
+input,textarea,select{font:16px/1.45 Archivo,system-ui,sans-serif;width:100%;min-height:48px;padding:11px 14px;border:2px solid var(--line);border-radius:12px;background:var(--deep);color:var(--ink)}input::placeholder,textarea::placeholder{color:#8fa9cb}label{font-weight:600}
+:focus-visible{outline:3px solid var(--lime);outline-offset:2px}.wrap{max-width:760px;margin:0 auto;padding-inline:18px}.soft{color:var(--soft)}.small{font-size:14px}.say{min-height:24px;font-weight:600;color:var(--warn)}.say.good{color:var(--lime)}
+.pick{position:relative;overflow:hidden}.pick input{position:absolute;inset:0;opacity:0;cursor:pointer}.pick:focus-within{outline:3px solid var(--lime);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+header{padding-block:22px 6px;display:grid;gap:8px}main{display:grid;gap:26px;padding-block:14px 50px}section{display:grid;gap:14px}
+.card{background:var(--deep);border-radius:16px;padding:18px;display:grid;gap:12px}form{display:grid;gap:18px}.f{display:grid;gap:7px}textarea{min-height:110px;resize:vertical}
+.addr{display:flex;align-items:center;background:var(--deep);border:2px solid var(--line);border-radius:12px;padding-left:14px;overflow:hidden}.addr span{color:var(--soft);flex:none}.addr input{border:0;padding-left:2px;background:none}.addr:focus-within{outline:3px solid var(--lime);outline-offset:2px}.addr input:focus-visible{outline:0}
+.choice{display:flex;gap:12px;align-items:flex-start;padding:13px 14px;border:2px solid var(--line);border-radius:12px;font-weight:400;cursor:pointer}.choice:has(:checked){border-color:var(--lime)}.choice input{width:22px;min-height:22px;height:22px;margin:1px 0 0;flex:none;accent-color:var(--lime)}.choice b{display:block}
+fieldset{border:0;padding:0;margin:0;display:grid;gap:9px}legend{font-weight:600;padding:0;margin-bottom:7px}
+#done{background:var(--lime);color:var(--onlime)}#done a{color:inherit;font:700 20px/1.3 Archivo,system-ui;overflow-wrap:anywhere}#done button{background:var(--onlime);color:#fff}
+#sites{list-style:none;margin:0;padding:0;display:grid;gap:12px}#sites li{background:var(--deep);border-radius:16px;padding:16px;display:grid;gap:10px}#sites b{font-size:18px;overflow-wrap:anywhere}
+.row{display:flex;gap:9px;flex-wrap:wrap}.row>*{flex:1 1 118px}.key{font:14px/1.45 ui-monospace,monospace;overflow-wrap:anywhere;background:var(--bg);border-radius:10px;padding:12px}ol{margin:0;padding-left:22px;display:grid;gap:6px}
+.bad{background:#7d2323!important;color:#fff!important}progress{width:100%;height:12px;accent-color:var(--lime)}a{color:var(--lime)}
+</style></head><body><div class="wrap">
+<header><h1>Hosting desk</h1><p class="soft" id="intro">Put a website online. It’s locked on this phone, cut into pieces and stored in pieces.</p></header>
+<main>
+<section class="card" id="pair" hidden><h2>Approve this desk</h2><p>Only desks you approve can put sites online. This phone has made its own key, and that key never leaves it.</p><ol><li>Copy the desk number below.</li><li>Paste it in your chat with Claude and say “approve this desk”.</li><li>Come back and press Check again.</li></ol><p class="key" id="number"></p><div class="row"><button id="copynum">Copy desk number</button><button class="quiet" id="check">Check again</button></div><p class="small soft">The desk number is not a secret.</p><div class="say" id="pairsay" role="status"></div></section>
+<section id="new" hidden><h2 id="newhead">Host a website</h2>
+<form id="form">
+<div class="f"><label for="title">Name</label><input id="title" autocomplete="off" maxlength="60" placeholder="Koos se Slaghuis"></div>
+<div class="f"><label for="addr">Address</label><div class="addr"><span id="front"></span><input id="addr" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="40" placeholder="koos-slaghuis"></div></div>
+<div class="f"><label for="files">The website’s files, or photos</label><span class="btn quiet pick"><span id="picked">Choose a zip or files</span><input type="file" id="files" multiple></span><div class="small soft" id="filesay" role="status"></div><div id="warn"></div></div>
+<div class="f"><label for="words">No website yet? Write a page here</label><textarea id="words" placeholder="What you do, your hours, your phone number"></textarea></div>
+<fieldset><legend>Who can open it</legend><label class="choice"><input type="radio" name="who" value="open" checked><span><b>Anyone</b>Opens at the address above, and Claude can show it and answer about it.</span></label><label class="choice"><input type="radio" name="who" value="code"><span><b>Only people with the link</b>The place that stores it can’t read it. Lose the link and nobody can open it.</span></label></fieldset>
+<div class="f"><label for="own">Its own web address, if it has one</label><input id="own" autocomplete="off" autocapitalize="none" spellcheck="false" inputmode="url" placeholder="koosslaghuis.co.za"><div class="small soft">Fill this in when you keep a spare copy of a site that lives somewhere else.</div></div>
+<div class="row"><button id="go">Put it online</button><button type="button" class="quiet" id="cancel" hidden>Cancel</button></div><progress id="bar" max="1" value="0" hidden></progress><div class="say" id="say" role="status"></div>
+</form></section>
+<section class="card" id="done" hidden><b id="donehead">Online</b><a id="link" target="_blank" rel="noopener"></a><p id="donesay"></p><div class="row"><button id="copy">Copy link</button><button id="share" hidden>Share</button></div></section>
+<section id="list" hidden><h2>Your sites</h2><p class="soft small" id="room"></p><ul id="sites"></ul></section>
+</main></div>
+<script>// Nomad pieces: cuts sealed bytes into n pieces so that any k of them rebuild the whole. Each piece is 1/k of the size.
+// It works on sealed data only, so whoever moves or repairs pieces never needs the code. Used by the page and by hop.mjs.
+globalThis.RS = (() => {
+  const E = new Uint8Array(512), L = new Uint8Array(256);
+  for (let i = 0, x = 1; i < 255; i++) { E[i] = E[i + 255] = x; L[x] = i; x ^= x << 1; if (x & 256) x ^= 0x11b; }
+  const mul = (a, b) => a && b ? E[L[a] + L[b]] : 0, inv = a => E[255 - L[a]];
+  const table = c => Uint8Array.from({ length: 256 }, (_, v) => mul(c, v));
+  const addInto = (out, src, c) => { if (!c) return; const t = table(c); for (let i = 0; i < src.length; i++) out[i] ^= t[src[i]]; };
+  function cut(data, n, k) {
+    const r = Math.ceil(data.length / k), rows = Array.from({ length: k }, (_, j) => data.subarray(j * r, (j + 1) * r));
+    return Array.from({ length: n }, (_, p) => { const o = new Uint8Array(r); let c = 1; for (const row of rows) { addInto(o, row, c); c = mul(c, p + 1); } return o; });
+  }
+  function join(got, k, len) { // got: [[p, bytes], ...]
+    got = got.slice(0, k); if (got.length < k) throw new Error('too few pieces');
+    const m = got.map(([p], i) => { const row = []; let c = 1; for (let j = 0; j < k; j++) { row.push(c); c = mul(c, p + 1); } for (let j = 0; j < k; j++) row.push(+(i === j)); return row; });
+    for (let c = 0; c < k; c++) {
+      const s = m.findIndex((r, i) => i >= c && r[c]); [m[c], m[s]] = [m[s], m[c]];
+      const v = inv(m[c][c]); m[c] = m[c].map(x => mul(x, v));
+      for (let i = 0; i < k; i++) if (i !== c && m[i][c]) { const f = m[i][c]; m[i] = m[i].map((x, j) => x ^ mul(f, m[c][j])); }
+    }
+    const r = got[0][1].length, out = new Uint8Array(r * k);
+    for (let j = 0; j < k; j++) got.forEach(([, b], i) => addInto(out.subarray(j * r, (j + 1) * r), b, m[j][k + i]));
+    return out.subarray(0, len);
+  }
+  const sha = async b => [...new Uint8Array(await crypto.subtle.digest('SHA-256', b))].map(x => x.toString(16).padStart(2, '0')).join('');
+  const b64 = u => { let s = ''; for (let i = 0; i < u.length; i += 32768) s += String.fromCharCode(...u.subarray(i, i + 32768)); return btoa(s); };
+  const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+  // t is when the copy was saved, so a newer copy can take the place of an older one.
+  async function make(id, data, n, k, t) { const c = cut(data, n, k), h = await Promise.all(c.map(sha)); return c.map((b, p) => ({ nomad: 1, id, p, n, k, ...(t ? { t } : {}), len: data.length, h, b: b64(b) })); }
+  // Returns the piece's bytes if it is well formed and unaltered, or null.
+  async function check(j) {
+    try {
+      if (j?.nomad !== 1 || !/^[0-9a-f]{32}$/.test(j.id) || !(Number.isInteger(j.p) && j.p >= 0 && j.p < j.n && j.n <= 20 && j.k >= 1 && j.k <= j.n) || j.h?.length !== j.n || !(j.t === undefined || Number.isSafeInteger(j.t))) return null;
+      const b = unb64(j.b); return b.length === Math.ceil(j.len / j.k) && await sha(b) === j.h[j.p] ? b : null;
+    } catch { return null; }
+  }
+  const file = j => `${j.id}.${j.p}.json`, group = j => [j.id, j.t || 0, j.n, j.k, j.len, ...j.h].join('|');
+  // Sorts pieces into copies and gives the newest copy that has enough pieces, or else the one that comes closest.
+  function pile() {
+    const sets = new Map(); return {
+      add(j, where) { const g = group(j), s = sets.get(g) || sets.set(g, { g, t: j.t || 0, n: j.n, k: j.k, len: j.len, got: new Map(), at: new Map() }).get(g); if (!s.got.has(j.p)) s.got.set(j.p, j); s.at.set(j.p, [...(s.at.get(j.p) || []), where]); return s; },
+      best() { return [...sets.values()].sort((a, b) => (b.got.size >= b.k) - (a.got.size >= a.k) || (a.got.size >= a.k ? b.t - a.t : b.got.size - a.got.size))[0] || null; },
+    };
+  }
+  const whole = s => join([...s.got.values()].map(j => [j.p, unb64(j.b)]), s.k, s.len).slice();
+  return { cut, join, make, check, file, group, pile, whole, b64, unb64, sha };
+})();
+</script><script>// Aiinnernet engine: makes site codes, seals a site under its code, opens it again, and draws its pages.
+globalThis.AIN = (() => {
+  const A = '0123456789ABCDEFGHJKMNPQRSTVWXYZ', te = new TextEncoder(), td = new TextDecoder();
+  const cleanHost = s => { s = String(s || '').trim().toLowerCase().replace(/^[a-z]+:\/\//, '').replace(/^www\./, '').split(/[/?#\s]/)[0]; return /^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(s) ? s : ''; };
+  const slug = h => h.split('.')[0].toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 14) || 'SITE';
+  const b64 = u => { let s = ''; for (let i = 0; i < u.length; i += 32768) s += String.fromCharCode(...u.subarray(i, i + 32768)); return btoa(s); };
+  const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+  const pipe = async (u, t) => new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(t)).arrayBuffer());
+
+  function newCode(host) {
+    const r = crypto.getRandomValues(new Uint8Array(16)), s = [...r].map(x => A[x & 31]).join('');
+    return slug(host) + '-' + s.match(/.{4}/g).join('-');
+  }
+  // Accepts lower case, spaces and missing dashes, and O/0 or I/L/1 mix-ups in the random part.
+  function parseCode(t) {
+    const s = String(t || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+    if (s.length < 17) return null;
+    const k = s.slice(-16).replace(/O/g, '0').replace(/[IL]/g, '1');
+    if ([...k].some(c => !A.includes(c))) return null;
+    return s.slice(0, -16) + '-' + k.match(/.{4}/g).join('-');
+  }
+  // The whole code, site name included, gives both the place the site is kept and the key that opens it.
+  async function derive(code) {
+    const k = await crypto.subtle.importKey('raw', te.encode(code), 'PBKDF2', false, ['deriveBits']);
+    const b = new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: te.encode('aiinnernet-code-v1'), iterations: 200000 }, k, 384));
+    return { id: [...b.subarray(0, 16)].map(x => x.toString(16).padStart(2, '0')).join(''), key: await crypto.subtle.importKey('raw', b.subarray(16), 'AES-GCM', false, ['encrypt', 'decrypt']) };
+  }
+  // site = {host, name, made, files: Map(path -> {mime, bytes}), remote: Map(url -> {mime, bytes})}
+  async function seal(site, code) {
+    const { id, key } = await derive(code), parts = []; let off = 0;
+    const list = m => [...m].map(([p, f]) => { parts.push(f.bytes); const r = [p, f.mime, off, f.bytes.length]; off += f.bytes.length; return r; });
+    const head = te.encode(JSON.stringify({ v: 1, host: site.host, name: site.name, made: site.made, files: list(site.files), remote: list(site.remote || new Map()) }));
+    const len = new Uint8Array(4); new DataView(len.buffer).setUint32(0, head.length);
+    const raw = new Uint8Array(await new Blob([len, head, ...parts]).arrayBuffer());
+    const z = await pipe(raw, new CompressionStream('gzip')), iv = crypto.getRandomValues(new Uint8Array(12));
+    const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv, additionalData: te.encode(id) }, key, z));
+    return { id, iv: b64(iv), body: ct };
+  }
+  async function unseal(box, code) {
+    const { id, key } = await derive(code);
+    const z = new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(box.iv), additionalData: te.encode(id) }, key, box.body));
+    const raw = await pipe(z, new DecompressionStream('gzip')), n = new DataView(raw.buffer).getUint32(0);
+    const h = JSON.parse(td.decode(raw.subarray(4, 4 + n))), at = 4 + n;
+    const map = l => new Map(l.map(([p, mime, o, len]) => [p, { mime, bytes: raw.subarray(at + o, at + o + len) }]));
+    return { host: h.host, name: h.name, made: h.made, files: map(h.files), remote: map(h.remote) };
+  }
+
+  // ---- reading the files a person picks ----
+  const MIME = { html: 'text/html', htm: 'text/html', css: 'text/css', js: 'text/javascript', mjs: 'text/javascript', json: 'application/json', txt: 'text/plain', md: 'text/plain', xml: 'application/xml', svg: 'image/svg+xml', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'image/gif', webp: 'image/webp', avif: 'image/avif', ico: 'image/x-icon', woff: 'font/woff', woff2: 'font/woff2', ttf: 'font/ttf', otf: 'font/otf', mp4: 'video/mp4', webm: 'video/webm', mp3: 'audio/mpeg', pdf: 'application/pdf', csv: 'text/csv', webmanifest: 'application/json' };
+  const ext = p => (p.split('/').pop().match(/\.([a-z0-9]+)$/i) || [])[1]?.toLowerCase() || '';
+  const mimeOf = p => MIME[ext(p)] || '';
+  const isPage = p => /\.html?$/i.test(p);
+  async function unzip(buf) {
+    const d = new DataView(buf), u = new Uint8Array(buf), out = []; let e = buf.byteLength - 22;
+    while (e >= 0 && d.getUint32(e, true) !== 0x06054b50) e--;
+    if (e < 0) throw new Error('not a zip');
+    let p = d.getUint32(e + 16, true); const n = d.getUint16(e + 10, true); let total = 0;
+    for (let i = 0; i < n; i++) {
+      if (d.getUint32(p, true) !== 0x02014b50) break;
+      const m = d.getUint16(p + 10, true), cs = d.getUint32(p + 20, true), us = d.getUint32(p + 24, true), nl = d.getUint16(p + 28, true), xl = d.getUint16(p + 30, true), cl = d.getUint16(p + 32, true), lo = d.getUint32(p + 42, true);
+      const name = td.decode(u.subarray(p + 46, p + 46 + nl)); p += 46 + nl + xl + cl;
+      if (name.endsWith('/') || name.startsWith('__MACOSX')) continue;
+      if ((total += us) > 6e7) throw new Error('too big');
+      const s = lo + 30 + d.getUint16(lo + 26, true) + d.getUint16(lo + 28, true), c = u.subarray(s, s + cs);
+      out.push([name, m === 8 ? await pipe(c, new DecompressionStream('deflate-raw')) : c.slice()]);
+    }
+    return out;
+  }
+  // Turns picked files into a site, leaving out server files, keys and anything unknown.
+  function sort(raw) {
+    raw = raw.map(([p, b]) => [p.replace(/\\/g, '/').replace(/^\.?\//, ''), b]);
+    const home = raw.map(r => r[0]).filter(p => /(^|\/)index\.html?$/i.test(p)).sort((a, b) => a.split('/').length - b.split('/').length)[0] || raw.map(r => r[0]).filter(isPage)[0];
+    if (!home) return { files: new Map(), left: raw.map(r => r[0]), warn: new Map() };
+    const root = home.includes('/') ? home.slice(0, home.lastIndexOf('/') + 1) : '';
+    const files = new Map(), left = [], warn = new Map();
+    for (const [p, bytes] of raw) {
+      const q = p.startsWith(root) ? p.slice(root.length) : null;
+      if (q === null || /(^|\/)(\.|node_modules\/)/.test(q) || !mimeOf(q) || /passw|credential|secret|private[-_ ]?key/i.test(q)) { left.push(p); continue; }
+      files.set(q, { mime: mimeOf(q), bytes });
+      if (/^text\/(html|plain|javascript)|json/.test(mimeOf(q))) {
+        const t = td.decode(bytes);
+        if (/\bconfidential\b|not (be )?(copied|shared|distributed)/i.test(t)) warn.set(q, 'Mentions something confidential');
+        else if (/\b(password|passwd|pin|api[_-]?key|secret)\b\s*[:=]\s*["'][^"'\s]{4,}["']/i.test(t)) warn.set(q, 'May hold a password or PIN');
+      }
+    }
+    return { files, left, warn };
+  }
+
+  // ---- drawing a page from the sealed files ----
+  const dec = f => td.decode(f.bytes);
+  const dataUri = f => `data:${f.mime};base64,${b64(f.bytes)}`;
+  function find(site, path) {
+    let p = path.replace(/^\/+/, ''); try { p = decodeURIComponent(p); } catch {}
+    for (const c of [p, p + (p && !p.endsWith('/') ? '/' : '') + 'index.html', p + '.html', p + '.htm']) if (site.files.has(c)) return c;
+    return null;
+  }
+  // Where does this link go? {page} inside the site, {out} elsewhere, or {gone}.
+  function where(site, from, href) {
+    let u; try { u = new URL(href, `https://${site.host}/${from}`); } catch { return {}; }
+    if (/^(mailto|tel|sms):$/.test(u.protocol)) return { talk: u.href };
+    if (!/^https?:$/.test(u.protocol)) return {};
+    if (u.hostname.replace(/^www\./, '') !== site.host) return { out: u.href };
+    const f = find(site, u.pathname); if (!f) return { gone: u.pathname };
+    return isPage(f) ? { page: f, hash: u.hash } : { file: f };
+  }
+  const local = (site, from, href) => { if (!href || /^(data|blob|javascript|#)/i.test(href.trim())) return null; const w = where(site, from, href.trim()); return w.file ? site.files.get(w.file) : null; };
+  function css(site, from, t, deep = 0) {
+    t = t.replace(/@import\s+(?:url\()?\s*["']?([^"')\s;]+)["']?\s*\)?\s*;/g, (m, h) => { const w = where(site, from, h); return w.file && deep < 4 ? css(site, w.file, dec(site.files.get(w.file)), deep + 1) : m; });
+    return t.replace(/url\(\s*(["']?)([^"')]+)\1\s*\)/g, (m, q, h) => { const f = local(site, from, h); return f ? `url("${dataUri(f)}")` : m; });
+  }
+  // Site scripts ask "location" where they are. Here that question is answered with the site's own address.
+  const loc = t => t.replace(/(^|[^.\w$'"-])((?:window|document|self|top|parent)\.)?location(?=\s*\.\s*(?:href|hostname|host|origin|pathname|search|hash|protocol|replace|assign|reload)\b)/g, '$1__ain');
+
+  function shim(here) { // runs inside the site's page
+    const post = (k, v) => parent.postMessage({ ain: 1, k, v }, '*'), wait = {}; let n = 0, u = new URL(here);
+    const set = v => post('go', String(v));
+    window.__ain = { get href() { return u.href; }, set href(v) { set(v); }, get hash() { return u.hash; }, set hash(v) { u.hash = v; dispatchEvent(new Event('hashchange')); }, host: u.host, hostname: u.hostname, origin: u.origin, pathname: u.pathname, protocol: u.protocol, get search() { return u.search; }, set search(v) {}, replace: set, assign: set, reload() { set(here); } };
+    const store = () => { const m = new Map(); return { getItem: k => m.has(k + '') ? m.get(k + '') : null, setItem: (k, v) => { m.set(k + '', v + ''); }, removeItem: k => { m.delete(k + ''); }, clear: () => m.clear(), key: i => [...m.keys()][i] ?? null, get length() { return m.size; } }; };
+    for (const k of ['localStorage', 'sessionStorage']) { const s = store(); try { Object.defineProperty(window, k, { configurable: true, get: () => s }); } catch {} }
+    for (const k of ['pushState', 'replaceState']) { const f = history[k].bind(history); history[k] = (s, t) => { try { f(s, t); } catch {} }; }
+    window.open = v => { set(v); return null; };
+    window.fetch = (r, o) => new Promise((ok, no) => { const i = ++n; wait[i] = [ok, no]; post('fetch', { i, u: typeof r === 'string' ? r : r.url || String(r) }); });
+    addEventListener('message', e => {
+      const d = e.data; if (e.source !== parent || !d || d.ain !== 1) return;
+      if (d.k === 'file') { const w = wait[d.i]; delete wait[d.i]; if (w) d.bytes ? w[0](new Response(d.bytes, { headers: { 'content-type': d.mime } })) : w[1](new TypeError('Failed to fetch')); }
+      if (d.k === 'read') post('text', { t: (document.body?.innerText || '').slice(0, 24000), title: document.title });
+      if (d.k === 'hash') jump(d.hash);
+    });
+    const jump = h => { try { u.hash = h; const id = decodeURIComponent(h.slice(1)); (id ? document.getElementById(id) || document.getElementsByName(id)[0] : document.documentElement)?.scrollIntoView({ behavior: 'smooth' }); } catch {} };
+    addEventListener('click', e => {
+      const a = e.target.closest?.('a[href],area[href]'); if (!a || e.defaultPrevented) return;
+      const h = a.getAttribute('href'); if (/^javascript:/i.test(h)) return;
+      e.preventDefault(); h.startsWith('#') ? jump(h) : post('go', h);
+    });
+    addEventListener('submit', e => { if (!e.defaultPrevented) { e.preventDefault(); post('form'); } });
+    addEventListener('load', () => post('ready', { title: document.title }));
+  }
+
+  function page(site, path) {
+    const d = new DOMParser().parseFromString(dec(site.files.get(path)), 'text/html');
+    const go = d.querySelector('meta[http-equiv="refresh" i]')?.content.match(/url\s*=\s*['"]?([^'"]+)/i);
+    if (go) { const w = where(site, path, go[1]); if (w.page && w.page !== path) return { moved: w.page }; }
+    d.querySelectorAll('meta[http-equiv],base').forEach(x => x.remove());
+    for (const l of d.querySelectorAll('link[rel~="stylesheet" i][href]')) { const f = local(site, path, l.getAttribute('href')); if (f) { const s = d.createElement('style'); if (l.media) s.media = l.media; s.textContent = css(site, where(site, path, l.getAttribute('href')).file, dec(f)); l.replaceWith(s); } }
+    d.querySelectorAll('style').forEach(s => { if (/url\(|@import/.test(s.textContent)) s.textContent = css(site, path, s.textContent); });
+    d.querySelectorAll('[style*="url("]').forEach(x => x.setAttribute('style', css(site, path, x.getAttribute('style'))));
+    for (const x of d.querySelectorAll('img[src],source[src],video[src],audio[src],input[src],video[poster],image')) for (const a of ['src', 'poster', 'href', 'xlink:href']) { const f = local(site, path, x.getAttribute(a)); if (f) x.setAttribute(a, dataUri(f)); }
+    for (const x of d.querySelectorAll('[srcset]')) { const c = x.getAttribute('srcset'); if (!/^\s*data:/.test(c)) { const s = c.split(',').map(p => { const [h, z] = p.trim().split(/\s+/), f = local(site, path, h); return f ? `${dataUri(f)} ${z || ''}` : p; }); x.setAttribute('srcset', s.join(', ')); } }
+    for (const s of d.querySelectorAll('script')) {
+      if (s.type && !/javascript|module/i.test(s.type)) continue;
+      const f = local(site, path, s.getAttribute('src')), late = s.defer;
+      if (f) { s.removeAttribute('src'); s.textContent = dec(f); }
+      if (!s.src) s.textContent = loc(s.textContent).replace(/<\/script/gi, '<\\/script');
+      if (f && late && s.type !== 'module') d.body.append(s);
+    }
+    for (const x of d.querySelectorAll('[onclick]')) x.setAttribute('onclick', loc(x.getAttribute('onclick')));
+    const s = d.createElement('script'); s.textContent = `(${shim})(${JSON.stringify(`https://${site.host}/${path.replace(/(^|\/)index\.html$/, '$1')}`)})`; d.head.prepend(s);
+    return { html: '<!DOCTYPE html>' + d.documentElement.outerHTML, title: d.title };
+  }
+  // The words on a page, for answering from.
+  function words(site, path) {
+    const d = new DOMParser().parseFromString(dec(site.files.get(path)), 'text/html'), title = d.title;
+    const about = d.querySelector('meta[name="description"]')?.content || '';
+    d.querySelectorAll('script,style,svg,noscript,template').forEach(x => x.remove());
+    d.querySelectorAll('p,div,li,h1,h2,h3,h4,h5,tr,section,br,button,option,td').forEach(x => x.after('\n'));
+    return { path, title, text: (about + '\n' + d.body.textContent).replace(/[ \t\u00a0]+/g, ' ').replace(/ ?\n[\s]*/g, '\n').trim() };
+  }
+  const pages = site => [...site.files.keys()].filter(isPage).sort((a, b) => (b === 'index.html') - (a === 'index.html') || a.split('/').length - b.split('/').length || a.localeCompare(b));
+  return { cleanHost, slug, newCode, parseCode, derive, seal, unseal, unzip, sort, page, words, pages, where, find, isPage, b64, unb64 };
+})();
+</script><script>// The hosting platform. The same code runs in the Cloudflare helper and in the program on your own device.
+// It stores locked pieces and a small record for each site. It never sees a code for a site that is "only with the code".
+// Every change must be signed by a hosting desk that the owner has approved. The desk's private key never leaves the owner's phone.
+globalThis.HOST = (() => {
+  const te = new TextEncoder(), NAME = /^[a-z0-9][a-z0-9-]{1,38}[a-z0-9]$/, HEX = /^[0-9a-f]{32}$/, FILE = /^([0-9a-f]{32})\.(\d{1,2})\.json$/, MOST = 14e6, SITES = 100, ALL = 6e8;
+  const KEPT = new Set('host nomad oldnet program chat status mcp desk index www api admin help about claude scatternet66 open'.split(' '));
+  const cors = { 'access-control-allow-origin': '*', 'cache-control': 'no-store' }, json = (x, status = 200) => new Response(JSON.stringify(x), { status, headers: { 'content-type': 'application/json', ...cors } }), no = (status, error) => json({ error }, status);
+  const un = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)), hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
+  const deskId = async pub => hex(await crypto.subtle.digest('SHA-256', un(pub))).slice(0, 12), read = async (db, k, or) => JSON.parse(await db.get(k) || 'null') ?? or;
+  const line = (method, path, time, size, hash) => te.encode([method, path, time, size, hash].join('\n'));
+
+  async function allowed(db, req, path, size, body) {
+    const [who, time, sig] = (req.headers.get('x-desk') || '').split('.'); if (!sig || !(Math.abs(Date.now() - time) < 3e5)) return false;
+    const desk = (await read(db, 'desk', [])).find(d => d.id === who); if (!desk) return false;
+    try { const key = await crypto.subtle.importKey('raw', un(desk.pub), { name: 'ECDSA', namedCurve: 'P-256' }, false, ['verify']); return await crypto.subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, key, un(sig), line(req.method, path, time, size, body ? hex(await crypto.subtle.digest('SHA-256', te.encode(body))) : '')); } catch { return false; }
+  }
+  const files = r => [[r.id, r.n], ...(r.words ? [[r.words.id, r.words.n]] : [])].flatMap(([id, n]) => Array.from({ length: n }, (_, p) => `${id}.${p}.json`));
+  async function drop(db, r, keep = new Set()) { for (const f of files(r)) if (!keep.has(f)) await db.del('h:' + f); for (const id of [r.id, r.words?.id]) if (id && ![...keep].some(f => f.startsWith(id))) await db.del('hid:' + id); }
+  function record(x) { // only what is expected goes in
+    const w = x.words, s = (v, n) => String(v ?? '').slice(0, n), ok = Number.isInteger(x.n) && x.n > 1 && x.n <= 7 && Number.isInteger(x.k) && x.k > 0 && x.k <= x.n && HEX.test(x.id) && Number.isSafeInteger(x.t);
+    if (!ok || (w && !(HEX.test(w.id) && w.id !== x.id && /^[A-Za-z0-9+/=]{40,48}$/.test(w.key) && w.n === 3))) return null;
+    return { name: x.name, title: s(x.title, 60) || x.name, host: s(x.host, 100), id: x.id, n: x.n, k: x.k, t: x.t, bytes: Math.max(0, Number(x.bytes) || 0), open: !!x.code, ...(x.code ? { code: s(x.code, 60), ...(w ? { words: { id: w.id, key: w.key, n: 3 } } : {}) } : {}) };
+  }
+  const short = ({ title, id, n, t, bytes, open, words }) => ({ title, id, n, t, bytes, open, ...(words ? { w: words.id } : {}) });
+
+  // Returns a Response, or null when the address isn't the platform's. "trusted" is for the program's own screen on the owner's device.
+  async function handle(req, db, { trusted = false, home = 'https://scatternet66.com/' } = {}) {
+    const u = new URL(req.url), p = u.pathname; let m;
+    if (p === '/host/index.json') { const id = u.searchParams.get('id') || '', r = HEX.test(id) ? await read(db, 'hid:' + id) : null, l = r ? Array.from({ length: r.n }, (_, i) => `${id}.${i}.json`) : []; return json({ place: 'Hosting', pieces: l, t: Object.fromEntries(l.map(f => [f, r.t])) }); }
+    if (p === '/host/open.json') return json({ sites: await read(db, 'open', []) });
+    if ((m = p.match(/^\/host\/pieces\/(.+)$/))) { const b = FILE.test(m[1]) ? await db.get('h:' + m[1], 'stream') : null; return b ? new Response(b, { headers: { 'content-type': 'application/json', ...cors } }) : no(404, 'Not found'); }
+    if ((m = p.match(/^\/s\/([a-z0-9-]+)(\.json)?\/?$/))) { const r = await read(db, 'site:' + m[1]); if (!r?.open) return m[2] ? no(404, 'Not found') : new Response('No public site has that name.', { status: 404 }); return m[2] ? json({ name: r.name, title: r.title, code: r.code, t: r.t }) : Response.redirect(home + r.name, 302); }
+    if (!p.startsWith('/desk/')) return null;
+    if (req.method === 'OPTIONS') return new Response(null, { headers: { ...cors, 'access-control-allow-headers': 'x-desk, x-size, content-type', 'access-control-allow-methods': 'GET, POST, PUT, DELETE', 'access-control-max-age': '600' } });
+    const size = Number(req.headers.get('x-size') || 0), body = req.method === 'POST' ? (await req.text()).slice(0, 20000) : '';
+    if (!trusted && !await allowed(db, req, p, size, body)) return no(401, 'This desk is not approved yet.');
+    if (req.method === 'PUT' && (m = p.match(/^\/desk\/pieces\/(.+)$/))) { if (!FILE.test(m[1]) || !(size > 0 && size <= MOST)) return no(413, 'That piece is too large.'); await db.put('h:' + m[1], req.body, { at: Date.now() }); return json({ ok: true }); }
+    if (p === '/desk/sites' && req.method === 'GET') { const l = await db.list('site:'); return json({ sites: l.map(x => ({ name: x.name.slice(5), ...x.metadata })), used: l.reduce((a, x) => a + (x.metadata?.bytes || 0), 0), room: ALL }); }
+    if ((m = p.match(/^\/desk\/sites\/([a-z0-9-]+)$/))) {
+      const r = await read(db, 'site:' + m[1]); if (!r) return no(404, 'That site is not here.'); if (req.method === 'GET') return json(r);
+      if (req.method === 'DELETE') { await db.put('open', JSON.stringify((await read(db, 'open', [])).filter(x => x.name !== r.name))); await db.del('site:' + r.name); await drop(db, r); return json({ ok: true }); }
+    }
+    if (p === '/desk/sites' && req.method === 'POST') {
+      let x; try { x = JSON.parse(body); } catch {} if (!NAME.test(x?.name || '') || KEPT.has(x.name)) return no(400, 'Choose another address: 3 to 40 small letters, numbers or dashes.');
+      const r = record(x); if (!r) return no(400, 'That site did not arrive properly. Try again.'); const old = await read(db, 'site:' + r.name), l = await db.list('site:');
+      if (old && !x.replace) return no(409, 'There is already a site at that address.'); if (!old && l.length >= SITES) return no(507, 'The desk is full.'); if (l.reduce((a, y) => a + (y.name === 'site:' + r.name ? 0 : y.metadata?.bytes || 0), r.bytes) > ALL) return no(507, 'There is no more room.');
+      for (const [id, n] of [[r.id, r.n], ...(r.words ? [[r.words.id, 3]] : [])]) await db.put('hid:' + id, JSON.stringify({ n, t: r.t, name: r.name }));
+      await db.put('site:' + r.name, JSON.stringify(r), short(r)); if (old) await drop(db, old, new Set(files(r)));
+      const rest = (await read(db, 'open', [])).filter(y => y.name !== r.name); await db.put('open', JSON.stringify(r.open ? [...rest, r] : rest)); return json({ ok: true, name: r.name });
+    }
+    return no(404, 'Not found');
+  }
+  // Clears pieces that never became a site, and puts the public list right again if two changes came too close together.
+  async function tidy(db) { const every = await db.list('site:'), used = new Set(every.flatMap(x => [x.metadata?.id, x.metadata?.w])); for (const x of (await db.list('h:')).filter(x => !used.has(x.name.slice(2, 34)) && Date.now() - (x.metadata?.at || 0) > 36e5).slice(0, 20)) await db.del(x.name); const l = every.filter(x => x.metadata?.open), o = await read(db, 'open', []), out = []; for (const x of l) { const name = x.name.slice(5), have = o.find(y => y.name === name && y.t === x.metadata.t); const r = have || await read(db, x.name); if (r?.open) out.push(r); } if (JSON.stringify(out.map(x => [x.name, x.t]).sort()) !== JSON.stringify(o.map(x => [x.name, x.t]).sort())) await db.put('open', JSON.stringify(out)); return out.length; }
+  return { handle, tidy, deskId, line, hex, NAME, KEPT };
+})();
+</script><script>const CFG={"api": "https://scatternet66.saffricon.workers.dev", "home": "https://scatternet66.com/"};</script><script>// The hosting desk. Everything is locked and cut here, on the owner's own screen, before anything is sent.
+{
+  const $ = i => document.getElementById(i), el = (t, p = {}, ...k) => { const e = Object.assign(document.createElement(t), p); e.append(...k); return e; }, te = new TextEncoder();
+  const say = (t, good, i = 'say') => { $(i).textContent = t; $(i).classList.toggle('good', !!good); }, day = d => new Date(d).toLocaleDateString('en-ZA', { day: 'numeric', month: 'long', year: 'numeric' }), size = b => b < 1e6 ? Math.max(1, Math.round(b / 1e3)) + ' KB' : (b / 1e6).toFixed(1).replace('.0', '') + ' MB';
+  const mine = { get: () => { try { return JSON.parse(localStorage.getItem('desk.codes')) || {}; } catch { return {}; } }, set(name, code) { const m = mine.get(); if (code) m[name] = code; else delete m[name]; try { localStorage.setItem('desk.codes', JSON.stringify(m)); } catch {} } };
+  $('front').textContent = CFG.home.replace(/^https?:\/\//, '');
+
+  // ---- this desk's own key: the private half can't be taken out of the browser ----
+  const shelf = () => new Promise((ok, no) => { const r = indexedDB.open('scatternet66-desk', 1); r.onupgradeneeded = () => r.result.createObjectStore('k'); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
+  const keep = async (mode, f) => { const d = await shelf(); return new Promise((ok, no) => { const t = d.transaction('k', mode), r = f(t.objectStore('k')); t.oncomplete = () => { d.close(); ok(r.result); }; t.onerror = () => no(t.error); }); };
+  let desk = null; const b64u = b => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  async function key() {
+    if (CFG.token) return; let k = await keep('readonly', s => s.get('desk'));
+    if (!k) { const p = await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign', 'verify']); k = { secret: p.privateKey, pub: b64u(await crypto.subtle.exportKey('raw', p.publicKey)) }; await keep('readwrite', s => s.put(k, 'desk')); navigator.storage?.persist?.(); }
+    desk = { ...k, id: await HOST.deskId(k.pub) }; $('number').textContent = k.pub;
+  }
+  async function api(method, path, body, piece) {
+    const text = body ? JSON.stringify(body) : '', n = piece ? te.encode(piece).length : 0, h = { 'x-size': String(n) };
+    if (CFG.token) h['x-desk-local'] = CFG.token; else { const time = Date.now(), sig = await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, desk.secret, HOST.line(method, path, time, n, text ? HOST.hex(await crypto.subtle.digest('SHA-256', te.encode(text))) : '')); h['x-desk'] = `${desk.id}.${time}.${b64u(sig)}`; }
+    const r = await fetch(CFG.api + path, { method, headers: h, body: piece || text || undefined }), j = await r.json().catch(() => ({})); if (!r.ok) throw Object.assign(new Error(j.error || 'The platform did not answer. Try again.'), { status: r.status, ours: !!j.error }); return j;
+  }
+
+  // ---- choosing what to host ----
+  let raw = [], sorted = null, editing = null, taken = new Set();
+  const nameOf = t => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 38).replace(/-$/, ''); let typed = false;
+  $('title').oninput = () => { if (!typed && !editing) $('addr').value = nameOf($('title').value); }; $('addr').oninput = () => { typed = !!$('addr').value; $('addr').value = $('addr').value.toLowerCase().replace(/[^a-z0-9-]/g, '-'); };
+  $('files').onchange = async () => {
+    raw = []; sorted = null; $('warn').replaceChildren(); $('picked').textContent = $('files').files.length ? `${$('files').files.length} chosen` : 'Choose a zip or files'; if (!$('files').files.length) return $('filesay').textContent = '';
+    try { for (const f of $('files').files) { if (/\.zip$/i.test(f.name)) raw.push(...await AIN.unzip(await f.arrayBuffer())); else raw.push([f.name, new Uint8Array(await f.arrayBuffer())]); } } catch { return $('filesay').textContent = 'That zip could not be read.'; }
+    const s = AIN.sort(raw), web = AIN.pages(s).length; sorted = web ? s : null;
+    $('filesay').textContent = web ? `${s.files.size} files, ${web} ${web === 1 ? 'page' : 'pages'}.${s.left.length ? ` Left out because a website doesn’t need them or they look private: ${s.left.slice(0, 6).join(', ')}${s.left.length > 6 ? ' and more' : ''}.` : ''}` : 'No web page in there, so the photos and files go on a simple page with your words.';
+    if (web && s.warn.size) $('warn').append(el('div', { className: 'card', role: 'group' }, el('b', { textContent: 'Tick only what the public may see' }), ...[...s.warn].map(([f, why]) => el('label', { className: 'choice' }, el('input', { type: 'checkbox', value: f }), el('span', {}, el('b', { textContent: f }), why)))));
+  };
+  const esc = s => s.replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`), links = t => esc(t).replace(/https:&#47;&#47;|https?:\/\/[^\s<]+/g, u => `<a href="${u}">${u}</a>`).replace(/[\w.+-]+@[\w-]+\.[\w.-]*\w/g, m => `<a href="mailto:${m}">${m}</a>`).replace(/(?<![\w/&#;.-])\+?\d[\d ]{8,14}\d(?!\w)/g, n => `<a href="tel:${n.replace(/ /g, '')}">${n}</a>`);
+  function simple(title, words) {
+    const files = new Map(), T = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'image/gif', webp: 'image/webp', pdf: 'application/pdf', mp4: 'video/mp4' }; let pics = '', docs = ''; const paras = words.split(/\n\s*\n/).filter(Boolean).map(p => `<p>${links(p.trim())}</p>`);
+    for (const [p, bytes] of raw) { const q = 'files/' + p.split('/').pop(), t = T[(q.split('.').pop() || '').toLowerCase()]; if (!t) continue; files.set(q, { mime: t, bytes }); const s = esc(encodeURI(q)); if (t.startsWith('image/')) pics += `<img src="${s}" alt="">`; else if (t.startsWith('video/')) pics += `<video controls src="${s}"></video>`; else docs += `<p>${esc(p.split('/').pop())}</p>`; }
+    if (!paras.length && !files.size) return null;
+    files.set('index.html', { mime: 'text/html', bytes: te.encode(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>${esc(title)}</title><meta name="description" content="${esc(words.split('\n')[0].slice(0, 150))}"><meta name="viewport" content="width=device-width,initial-scale=1"><style>:root{color-scheme:light}*{box-sizing:border-box}body{margin:0;background:#fbfaf6;color:#1d2420;font:18px/1.6 system-ui,sans-serif}header{background:#1d3b2a;color:#fff;padding:44px 22px}h1{font-size:clamp(32px,9vw,54px);line-height:1.08;margin:0;max-width:16ch;overflow-wrap:anywhere}main{max-width:720px;margin:0 auto;padding:26px 22px 60px;display:grid;gap:18px}p{margin:0;white-space:pre-line;overflow-wrap:anywhere}a{color:#1b6b3d;font-weight:600}.pics{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}img,video{width:100%;border-radius:10px;display:block}</style></head><body><header><h1>${esc(title)}</h1></header><main>${paras.join('')}${pics ? `<div class="pics">${pics}</div>` : ''}${docs}</main></body></html>`) }); return files;
+  }
+
+  // ---- lock, cut, send ----
+  async function wordsPack(site, t) { const pages = AIN.pages(site).slice(0, 60).map(p => { const w = AIN.words(site, p); return { p, t: w.title || p, x: w.text.slice(0, 60000) }; }), id = HOST.hex(crypto.getRandomValues(new Uint8Array(16))), k = crypto.getRandomValues(new Uint8Array(32)), iv = crypto.getRandomValues(new Uint8Array(12)), key = await crypto.subtle.importKey('raw', k, 'AES-GCM', false, ['encrypt']); const z = await new Response(new Blob([JSON.stringify({ host: site.host, made: site.made, pages })]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer(), c = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv, additionalData: te.encode(id) }, key, z)), b = new Uint8Array(12 + c.length); b.set(iv); b.set(c, 12); return { id, key: AIN.b64(k), pieces: await RS.make(id, b, 3, 2, t) }; }
+  const link = r => CFG.home + (r.open ? r.name : '#' + r.code);
+  $('form').onsubmit = async e => {
+    e.preventDefault(); const title = $('title').value.trim(), name = editing?.name || $('addr').value.replace(/^-+|-+$/g, ''), open = document.querySelector('[name=who]:checked').value === 'open', words = $('words').value.trim(), own = AIN.cleanHost($('own').value);
+    if (!title) return say('Give it a name.'); if (!HOST.NAME.test(name) || HOST.KEPT.has(name)) return say('Choose another address: 3 to 40 small letters, numbers or dashes.'); if (!editing && taken.has(name)) return say('You already have a site at that address. Press Update below, or choose another address.'); if ($('own').value.trim() && !own) return say('Type its web address like this: koosslaghuis.co.za');
+    let files = null; if (sorted) { files = new Map(sorted.files); const yes = new Set([...document.querySelectorAll('#warn input:checked')].map(x => x.value)); for (const f of sorted.warn.keys()) if (!yes.has(f)) files.delete(f); if (![...files.keys()].some(AIN.isPage)) return say('Tick at least one page to put online.'); } else files = simple(title, words);
+    if (!files) return say('Choose the website’s files, or write a page.'); if ([...files.values()].reduce((a, f) => a + f.bytes.length, 0) > 4e7) return say('That is more than 40 MB. Use smaller photos or fewer files.');
+    $('go').disabled = true; $('done').hidden = true; $('bar').hidden = false; $('bar').value = .05; say('Locking it on this phone…', true);
+    try {
+      const t = Date.now(), old = editing, had = old?.code || mine.get()[name], keepCode = had && !!old?.open === open, code = keepCode ? had : AIN.newCode(name), site = { host: own || name + '.scatternet66.com', name: title, made: new Date(t).toISOString(), files };
+      const box = await AIN.seal(site, code), blob = new Uint8Array(await new Blob([AIN.unb64(box.iv), box.body]).arrayBuffer()); if (blob.length > 2e7) throw Object.assign(new Error('Even squeezed, that is more than 20 MB. Use smaller photos or fewer files.'), { ours: true });
+      const w = open ? await wordsPack(site, t) : null, pieces = [...await RS.make(box.id, blob, 3, 2, t), ...(w?.pieces || [])]; let sent = 0; const total = pieces.reduce((a, j) => a + j.b.length, 0);
+      for (const j of pieces) { say(`Sending piece ${pieces.indexOf(j) + 1} of ${pieces.length}…`, true); const s = JSON.stringify(j); for (let i = 0; ; i++) try { await api('PUT', '/desk/pieces/' + RS.file(j), null, s); break; } catch (x) { if (x.ours || i === 2) throw x; await new Promise(r => setTimeout(r, 1500)); } sent += j.b.length; $('bar').value = .05 + .9 * sent / total; }
+      const r = { name, title, host: site.host, id: box.id, n: 3, k: 2, t, bytes: total, replace: !!old, ...(open ? { code, words: { id: w.id, key: w.key, n: 3 } } : {}) };
+      await api('POST', '/desk/sites', r); mine.set(name, code); $('bar').value = 1; const l = link({ ...r, open, code });
+      $('donehead').textContent = old ? 'Updated' : 'Online'; $('link').textContent = $('link').href = l; $('donesay').textContent = open ? 'It may take a minute to open everywhere.' : 'Keep this link safe. It is the only way in.'; $('done').hidden = false; $('share').hidden = !navigator.share; $('share').onclick = () => navigator.share({ title, url: l }).catch(() => {}); $('copy').onclick = () => copy($('copy'), l); clear(); $('done').scrollIntoView({ block: 'center' }); setTimeout(list, 800);
+    } catch (x) { say(x.ours ? x.message : 'It didn’t go through. Check your signal and try again.'); } finally { $('go').disabled = false; $('bar').hidden = true; }
+  };
+  const copy = async (b, t) => { const was = b.textContent; try { await navigator.clipboard.writeText(t); b.textContent = 'Copied'; } catch { b.textContent = 'Hold the text to copy it'; } setTimeout(() => b.textContent = was, 2500); };
+  function clear() { $('form').reset(); raw = []; sorted = null; typed = false; editing = null; $('warn').replaceChildren(); $('filesay').textContent = ''; $('picked').textContent = 'Choose a zip or files'; $('addr').disabled = false; $('cancel').hidden = true; $('newhead').textContent = 'Host a website'; $('go').textContent = 'Put it online'; say(''); }
+  $('cancel').onclick = clear;
+
+  // ---- your sites ----
+  async function list() {
+    let j; try { j = await api('GET', '/desk/sites'); } catch (x) { if (x.status === 401) { $('pair').hidden = false; $('new').hidden = $('list').hidden = true; return false; } say(x.ours ? x.message : 'The platform doesn’t answer right now. Check your signal.', false, $('new').hidden ? 'pairsay' : 'say'); return null; }
+    $('pair').hidden = true; $('new').hidden = $('list').hidden = false; $('room').textContent = j.sites.length ? `${j.sites.length} ${j.sites.length === 1 ? 'site' : 'sites'}, using ${size(j.used)} of ${size(j.room)}.` : 'Nothing hosted yet.';
+    taken = new Set(j.sites.map(s => s.name)); $('sites').replaceChildren(...j.sites.sort((a, b) => b.t - a.t).map(s => {
+      const code = mine.get()[s.name], l = s.open ? CFG.home + s.name : code ? CFG.home + '#' + code : null, off = el('button', { className: 'quiet', textContent: 'Take down' }), c = el('button', { className: 'quiet', textContent: 'Copy link', disabled: !l, onclick: () => copy(c, l) });
+      off.onclick = async () => { if (!off.classList.contains('bad')) { off.classList.add('bad'); off.textContent = 'Tap again to take down'; return setTimeout(() => { off.classList.remove('bad'); off.textContent = 'Take down'; }, 5000); } off.disabled = true; try { await api('DELETE', '/desk/sites/' + s.name); mine.set(s.name); li.remove(); } catch { off.disabled = false; off.textContent = 'Try again'; } };
+      const li = el('li', {}, el('b', { textContent: s.title }), el('span', { className: 'small soft', textContent: `${s.open ? CFG.home.replace(/^https?:\/\//, '') + s.name : 'Only with the link'} · ${size(s.bytes)} · ${day(s.t)}` }), el('div', { className: 'row' }, el('button', { textContent: 'Open', disabled: !l, onclick: () => window.open(l, '_blank', 'noopener') }), c, el('button', { className: 'quiet', textContent: 'Update', onclick: () => edit(s) }), off)); return li;
+    })); return true;
+  }
+  async function edit(s) { let r = s; try { r = await api('GET', '/desk/sites/' + s.name); } catch {} clear(); editing = { ...r, code: r.code || mine.get()[s.name] }; $('title').value = r.title; $('addr').value = r.name; $('addr').disabled = true; $('own').value = r.host?.endsWith('.scatternet66.com') ? '' : r.host || ''; document.querySelector(`[name=who][value=${r.open ? 'open' : 'code'}]`).checked = true; $('newhead').textContent = 'Update ' + r.title; $('go').textContent = 'Put the new version online'; $('cancel').hidden = false; $('new').scrollIntoView({ behavior: 'smooth' }); }
+  $('copynum').onclick = () => copy($('copynum'), $('number').textContent); $('check').onclick = async () => { say('Checking…', true, 'pairsay'); if (await list() === false) say('Not approved yet. It can take a minute.', false, 'pairsay'); };
+  key().then(list).catch(() => { $('pair').hidden = false; say('This browser is blocking storage, so the desk can’t keep its key. Try Chrome, not a private window.', false, 'pairsay'); });
+}
+</script>
+</body></html>

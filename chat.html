@@ -274,26 +274,27 @@ globalThis.AIN = (() => {
   const leave = (t, u) => tell(el('span', { textContent: t }), el('button', { textContent: 'Open ' + new URL(u).hostname, onclick: () => out(u) }));
 
   // ---- calling the pieces together ----
-  const get = async u => { try { const r = await fetch(u + '?t=' + Date.now(), { signal: AbortSignal.timeout(25000) }); return r.ok ? await r.json() : null; } catch { return null; } };
+  const get = async u => { try { const r = await fetch(u + (u.includes('?') ? '&' : '?') + 't=' + Date.now(), { signal: AbortSignal.timeout(25000) }); return r.ok ? await r.json() : null; } catch { return null; } };
   async function open(code, page) {
     head('Calling the pieces…'); tell(); $('ask').hidden = $('stage').hidden = $('keys').hidden = true;
     const cards = places.map(([name]) => el('li', {}, el('span', { textContent: name }), el('small', { textContent: 'Asking' }))); $('net').replaceChildren(...cards); $('net').hidden = false;
     try {
       const { id } = await AIN.derive(code), pile = RS.pile(), full = () => { const s = pile.best(); return s && s.got.size >= s.k ? s : null; };
       await new Promise(done => { let left = places.length, timer; places.forEach(async ([, base], i) => {
-        const ix = await get(base + 'index.json'), l = (await Promise.all((ix?.pieces || []).filter(f => String(f).startsWith(id + '.')).slice(0, 20).map(f => get(base + 'pieces/' + f).then(async j => j?.id === id && await RS.check(j) ? j : null)))).filter(Boolean);
+        const ix = await get(base + 'index.json?id=' + id), l = (await Promise.all((ix?.pieces || []).filter(f => String(f).startsWith(id + '.')).slice(0, 20).map(f => get(base + 'pieces/' + f).then(async j => j?.id === id && await RS.check(j) ? j : null)))).filter(Boolean);
         l.forEach(j => pile.add(j, i)); cards[i].classList.toggle('has', l.length > 0); cards[i].lastChild.textContent = !ix ? 'No answer' : l.length ? `${l.length} ${l.length === 1 ? 'piece' : 'pieces'}` : 'No piece';
         if (!--left) done(); else if (!timer && full()) timer = setTimeout(done, 1200);
       }); });
       const s = full(), some = pile.best(); if (!s) { head(some ? 'Too few pieces answered' : 'Nothing answers to that code', some ? `${some.got.size} of the ${some.k} pieces needed came back. Try again in a few minutes.` : 'Check each letter of the code.'); if (!first) $('ask').hidden = false; return; }
       const b = RS.whole(s), site = await AIN.unseal({ iv: AIN.b64(b.subarray(0, 12)), body: b.subarray(12) }, code);
-      cur = { site, path: null, trail: [] }; $('net').hidden = true; head(site.name || site.host, `Copy of ${site.host}, saved ${day(site.made)}. Put together from ${s.k} of ${s.n} pieces. Ask about it in the chat.`);
+      cur = { site, path: null, trail: [] }; $('net').hidden = true; head(site.name || site.host, `${own(site) ? 'Hosted on Scatternet66, updated' : `Copy of ${site.host}, saved`} ${day(site.made)}. Put together from ${s.k} of ${s.n} pieces. Ask about it in the chat.`);
       $('stage').hidden = $('keys').hidden = false; go((page && AIN.find(site, page)) || AIN.find(site, '/') || AIN.pages(site)[0]);
     } catch { head('That did not open', 'The pieces came, but could not be unlocked. Try again in a few minutes.'); if (!first) $('ask').hidden = false; }
   }
 
   // ---- showing it ----
-  let cur = null, first = null;
+  let cur = null, first = null; // a hosted site lives at scatternet66.com/its-name
+  const own = s => s.host.endsWith('.scatternet66.com'), real = s => own(s) ? 'https://scatternet66.com/' + s.host.split('.')[0] : `https://${s.host}/`;
   function keys() { const full = document.body.classList.contains('full'); $('back').hidden = !cur?.trail.length; $('big').hidden = full || !modes.includes('fullscreen'); $('real').hidden = !cur || full || cur.site.host.endsWith('.nomad'); $('keys').hidden = !cur || [...$('keys').children].every(b => b.hidden); }
   function go(path, hash, back) {
     const r = AIN.page(cur.site, path); if (r.moved) return go(r.moved, hash, back); if (cur.path && !back && path !== cur.path) cur.trail.push(cur.path); cur.path = path; cur.hash = hash; tell();
@@ -310,13 +311,13 @@ globalThis.AIN = (() => {
     if (!cur || d?.ain !== 1) return; const send = m => $('site').contentWindow?.postMessage({ ain: 1, ...m }, '*');
     if (d.k === 'ready') { if (cur.hash) send({ k: 'hash', hash: cur.hash }); setTimeout(() => send({ k: 'read' }), 500); }
     if (d.k === 'text') share({ title: String(d.v?.title || '').slice(0, 200), text: String(d.v?.t || '').replace(/\n\s*\n+/g, '\n').trim() || AIN.words(cur.site, cur.path).text });
-    if (d.k === 'go') { const t = AIN.where(cur.site, cur.path, String(d.v)); if (t.page) t.page === cur.path && t.hash ? send({ k: 'hash', hash: t.hash }) : go(t.page, t.hash); else if (t.out) leave('This link leaves the copy.', t.out); else if (t.talk) tell(el('span', { textContent: t.talk.replace(/^\w+:/, '').split('?')[0] })); else if (t.gone || t.file) leave('That is only on the real site.', `https://${cur.site.host}${t.gone || '/' + t.file}`); }
-    if (d.k === 'form') leave('Forms can only be sent on the real site.', `https://${cur.site.host}/`);
+    if (d.k === 'go') { const t = AIN.where(cur.site, cur.path, String(d.v)); if (t.page) t.page === cur.path && t.hash ? send({ k: 'hash', hash: t.hash }) : go(t.page, t.hash); else if (t.out) leave('This link leaves the copy.', t.out); else if (t.talk) tell(el('span', { textContent: t.talk.replace(/^\w+:/, '').split('?')[0] })); else if (t.gone || t.file) own(cur.site) ? tell(el('span', { textContent: 'That page isn’t on this site.' })) : leave('That is only on the real site.', `https://${cur.site.host}${t.gone || '/' + t.file}`); }
+    if (d.k === 'form') leave(own(cur.site) ? 'This form can’t send from here.' : 'Forms can only be sent on the real site.', real(cur.site));
     if (d.k === 'fetch') { const u = String(d.v?.u || ''), t = AIN.where(cur.site, cur.path, u), f = cur.site.remote.get(u) || cur.site.files.get(t.file || t.page); send(f ? { k: 'file', i: d.v.i, mime: f.mime, bytes: f.bytes.slice().buffer } : { k: 'file', i: d.v.i }); }
   }
   $('back').onclick = () => { if (cur?.trail.length) go(cur.trail.pop(), '', true); };
   $('big').onclick = async () => { try { const r = await call('ui/request-display-mode', { mode: 'fullscreen' }); context({ displayMode: r?.mode }); } catch { tell(el('span', { textContent: 'Full screen isn’t available here.' })); } };
-  $('real').onclick = () => out(`https://${cur.site.host}/`);
+  $('real').onclick = () => out(real(cur.site));
   $('ask').onsubmit = e => { e.preventDefault(); const c = AIN.parseCode($('code').value); if (c) open(c); else tell(el('span', { textContent: 'That is not a full code. It has a name, then four groups of four.' })); };
 
   function begin(r) {
