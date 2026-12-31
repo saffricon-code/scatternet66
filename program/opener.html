@@ -33,6 +33,7 @@ input,textarea,select{font:16px/1.45 Archivo,system-ui,sans-serif;width:100%;min
 <p>The site is locked, cut up and spread. The places can’t read what they carry.</p>
 <div id="map"><svg aria-hidden="true"></svg><div id="core" role="status">Not called yet</div></div>
 <p class="small soft">Tap a place to switch it off, as if it went down, then call again.</p>
+<div id="kept" hidden><h2>Sites kept here</h2><div class="row" id="keptlist" style="margin-top:12px"></div></div>
 <form id="callform"><label for="code">Code</label><input id="code" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Type or paste the code"><div class="row"><button id="call">Call it together</button><button type="button" class="quiet" id="try" hidden>Try the example</button></div><div class="say" id="callsay" role="status"></div><button type="button" class="quiet" id="link" hidden>Copy a direct link to this site</button></form>
 </div>
 <style>
@@ -331,6 +332,10 @@ globalThis.AIN = (() => {
   $('callform').onsubmit = e => { e.preventDefault(); call($('code').value); };
   if (PLACES.example) { $('try').hidden = false; $('try').onclick = () => { $('code').value = PLACES.example; call(PLACES.example); }; }
 
+  // ---- sites that are always kept on this page: one tap, or a link that ends in #its-name ----
+  const kept = PLACES.sites || [], asked = () => kept.find(s => '#' + s.short === location.hash.toLowerCase());
+  if (kept.length) { $('kept').hidden = false; $('keptlist').replaceChildren(...kept.map(s => el('button', { type: 'button', className: 'quiet', textContent: s.name, onclick: () => { $('code').value = s.code; call(s.code); } }))); }
+
   // ---- showing it ----
   let cur = null; const hosted = s => s.host.endsWith('.scatternet66.com');
   function open(site) { cur = { site, path: null, trail: [] }; $('home').hidden = true; $('view').hidden = false; $('aname').textContent = site.name; go(AIN.find(site, '/') || AIN.pages(site)[0]); }
@@ -412,7 +417,8 @@ globalThis.AIN = (() => {
     const go = async () => { $('home').hidden = true; $('visit').hidden = false; $('spin').hidden = false; $('again').hidden = true; $('visitsay').textContent = 'Opening the site…'; $('visitmore').textContent = 'Putting it together from its pieces.'; let r = null; for (let i = 0; i < 2 && !r; i++) try { r = await fetch(PLACES.names + n + '.json', { signal: AbortSignal.timeout(15000) }); } catch {}
       if (r?.ok) { const j = await r.json(); $('again').onclick = go; return visit(j.code); } $('spin').hidden = true; $('again').hidden = !!r; $('visitsay').textContent = r ? 'There is no site at this address.' : 'This site can’t be opened right now.'; $('visitmore').textContent = r ? 'Check the spelling.' : 'Please try again in a few minutes.'; }; $('again').onclick = go; go();
   }
-  if (!linked()) named(); addEventListener('hashchange', () => { if (hashed()) location.reload(); });
+  const direct = () => { const s = asked(); if (s) { $('again').onclick = () => visit(s.code); visit(s.code); } return s; };
+  if (!direct() && !linked()) named(); addEventListener('hashchange', () => { if (!direct() && hashed()) location.reload(); });
 }
 </script>
 </body></html>
