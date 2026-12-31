@@ -38,7 +38,8 @@ export class Ring {
   // Asks one device something, by whichever way works: straight, down the line it keeps open to us, or through another device.
   async call(id, head, body, ms = 15000) {
     const d = this.store.json('dev:' + id); if (!d) throw new Error('unknown device'); const last = this.good.get(id); let err;
-    for (const u of [...new Set([last, ...(d.urls || [])])].filter(Boolean)) { if (this.bad.get(u) > Date.now() && u !== last) continue; try { const a = await this.post(u, { ...head, to: id }, body, u === last ? ms : Math.min(ms, 5000)); this.good.set(id, u); return a; } catch (e) { if (e.said) throw e; err = e; this.bad.set(u, Date.now() + 6e4); if (u === last) this.good.delete(id); } }
+    const all = [...new Set([last, ...(d.urls || [])])].filter(Boolean), fresh = all.filter(u => u === last || !(this.bad.get(u) > Date.now())); // addresses that just failed are only tried when there is nothing better
+    for (const u of fresh.length ? fresh : all) { try { const a = await this.post(u, { ...head, to: id }, body, u === last ? ms : Math.min(ms, 5000)); this.good.set(id, u); return a; } catch (e) { if (e.said) throw e; err = e; this.bad.set(u, Date.now() + 6e4); if (u === last) this.good.delete(id); } }
     if (this.waiting.get(id)?.length) return this.line(id, head, body, ms);
     if (!head.via) for (const x of this.others()) if (x.id !== id && this.alive(x.id) && this.good.has(x.id)) try { return await this.post(this.good.get(x.id), { op: 'pass', to: x.id, for: id, head: { ...head, via: this.me.id } }, body, ms + 3000); } catch (e) { err = e; }
     throw err || new Error('out of reach');
@@ -62,7 +63,7 @@ export class Ring {
       case 'wait': return new Promise(ok => { const l = this.waiting.get(from) || this.waiting.set(from, []).get(from), w = x => { clearTimeout(t); const i = l.indexOf(w); if (i >= 0) l.splice(i, 1); ok(x); }, t = setTimeout(() => w({ head: { none: 1 } }), 25000); t.unref?.(); gone?.(() => w({ head: { none: 1 } })); l.push(w); while (l.length > 4) l[0]({ head: { none: 1 } }); });
       case 'done': { const j = this.jobs.get(h.job); if (j?.id === from) { this.jobs.delete(h.job); h.reply?.error ? j.no(new Error(h.reply.error)) : j.ok({ head: h.reply, body: Buffer.from(body) }); } return { ok: 1 }; }
       case 'pass': return this.call(h.for, h.head, body, 60000);
-      case 'rekey': { this.extra.rekey?.(h.key); return { ok: 1 }; }
+      case 'rekey': { if (!/^[0-9a-f]{64}$/.test(h.key || '')) throw new Error('not a key'); setTimeout(() => this.extra.rekey?.(h.key), 150); return { ok: 1 }; } // the answer still goes out under the old key
       default: { const f = this.extra[h.op]; if (!f) throw new Error('not known here'); return f(h, body, from); }
     }
   }
