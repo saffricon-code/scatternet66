@@ -29,7 +29,7 @@ export async function gather(net, pub, id, now = Date.now()) {
   const hour = hourOf(now), holders = new Set();
   for (const h of [hour, hour - 1, hour - 2, hour + 1]) {
     const got = new Map(); let k = 0, n = 3, len = 0;
-    const take = async p => { const r = await net.get(pub, saltOf(id, p, h)); r.holders.forEach(x => holders.add(x)); let v; try { v = r.note && dec(r.note.v); } catch {} if (!Buffer.isBuffer(v) || v[0] !== 66 || v[1] !== 1 || v[4] !== p || !v[2] || v[3] < v[2]) return; k = v[2]; n = v[3]; len = v.readUInt32BE(5); got.set(p, new Uint8Array(v.subarray(12))); };
+    const take = async p => { const r = await net.get(pub, saltOf(id, p, h), 2); r.holders.forEach(x => holders.add(x)); let v; try { v = r.note && dec(r.note.v); } catch {} if (!Buffer.isBuffer(v) || v[0] !== 66 || v[1] !== 1 || v[4] !== p || !v[2] || v[3] < v[2]) return; k = v[2]; n = v[3]; len = v.readUInt32BE(5); got.set(p, new Uint8Array(v.subarray(12))); };
     await Promise.all([0, 1, 2].map(take)); if (!k) continue;
     for (let p = 3; p < n && got.size < k; p += 4) await Promise.all([0, 1, 2, 3].map(i => p + i).filter(x => x < n).map(take));
     if (got.size >= k) return { blob: RS.join([...got], k, len).slice(), k, n, found: got.size, hour: h, holders: holders.size };

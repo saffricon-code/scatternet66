@@ -47,22 +47,23 @@ export class Mainline {
   friendsNow(n = 60) { return [...this.known.values()].slice(-n).map(({ ip, port }) => ({ ip, port })); }
   leave() { try { this.s.close(); } catch {} }
   ask(n, q, a) { return new Promise(done => { const t = Buffer.alloc(4); t.writeUInt32BE(++this.n); const at = n.ip + ':' + n.port, timer = setTimeout(() => { this.open.delete(t.toString('hex')); done(null); }, this.patience); this.open.set(t.toString('hex'), { at, done, timer }); this.sent++; this.s.send(enc({ a: { id: this.id, ...a }, q, ro: 1, t, y: 'q' }), n.port, n.ip, e => { if (e) { clearTimeout(timer); this.open.delete(t.toString('hex')); done(null); } }); }); }
-  // Walks from computer to computer, each time closer to the target. "seen" is told every answer on the way.
+  // Walks from computer to computer, each time closer to the target. "seen" is told every answer on the way and can say "enough".
   async near(target, seen, first) {
     const all = new Map(), add = n => { const at = n.ip + ':' + n.port; if (!all.has(at)) all.set(at, { ...n, d: n.id ? xor(n.id, target) : null, st: 0 }); };
     if (first) first.forEach(add); else { [...this.known.values()].map(n => ({ n, d: xor(n.id, target) })).sort((a, b) => far(a.d, b.d)).slice(0, 24).forEach(x => add(x.n)); if (all.size < 8) this.gates.forEach(add); }
     const line = () => [...all.values()].filter(n => n.d && n.st !== 3).sort((a, b) => far(a.d, b.d));
-    let busy = 0; await new Promise(done => {
+    let busy = 0, stop = false; await new Promise(done => {
       const go = () => {
+        if (stop) return;
         const l = line(), top = l.slice(0, 16), next = [...all.values()].filter(n => !n.d && !n.st).concat(top.filter(n => !n.st));
-        while (busy < 10 && next.length) { const n = next.shift(); n.st = 1; busy++; this.ask(n, seen ? 'get' : 'find_node', { target }).then(r => { busy--; if (!r) n.st = 3; else { n.st = 2; n.id = Buffer.from(r.id); n.d = xor(n.id, target); n.token = r.token; this.known.set(n.ip + ':' + n.port, { ip: n.ip, port: n.port, id: n.id }); this.met.add(n.ip); if (this.known.size > 3000) this.known.delete(this.known.keys().next().value); if (r.nodes?.length % 26 === 0) for (let i = 0; i < r.nodes.length; i += 26) { const ip = [...r.nodes.subarray(i + 20, i + 24)].join('.'), port = r.nodes.readUInt16BE(i + 24); if (port && (this.local || outside(ip))) add({ id: Buffer.from(r.nodes.subarray(i, i + 20)), ip, port }); } seen?.(r, n); } go(); }); }
+        while (busy < 10 && next.length) { const n = next.shift(); n.st = 1; busy++; this.ask(n, seen ? 'get' : 'find_node', { target }).then(r => { busy--; if (!r) n.st = 3; else { n.st = 2; n.id = Buffer.from(r.id); n.d = xor(n.id, target); n.token = r.token; this.known.set(n.ip + ':' + n.port, { ip: n.ip, port: n.port, id: n.id }); this.met.add(n.ip); if (this.known.size > 3000) this.known.delete(this.known.keys().next().value); if (r.nodes?.length % 26 === 0) for (let i = 0; i < r.nodes.length; i += 26) { const ip = [...r.nodes.subarray(i + 20, i + 24)].join('.'), port = r.nodes.readUInt16BE(i + 24); if (port && (this.local || outside(ip))) add({ id: Buffer.from(r.nodes.subarray(i, i + 20)), ip, port }); } if (!stop && seen?.(r, n)) { stop = true; done(); } } go(); }); }
         if (!busy) done();
       }; go();
     });
     return line().filter(n => n.st === 2).slice(0, 16);
   }
   // Fetches a signed note. Only a note with the owner's signature counts; the newest wins.
-  async get(pub, salt) { let best = null, copies = 0; const holders = []; const at = await this.near(address(pub, salt), (r, n) => { if (!r.rawv || !r.k || !pub.equals(r.k)) return; const x = { k: pub, salt, seq: r.seq, v: Buffer.from(r.rawv), sig: Buffer.from(r.sig || '') }; if (!checkNote(pub, salt, x)) return; copies++; holders.push(n.ip); if (!best || x.seq > best.seq) best = x; }); return { note: best, copies, at, holders }; }
+  async get(pub, salt, enough = Infinity) { let best = null, copies = 0; const holders = []; const at = await this.near(address(pub, salt), (r, n) => { if (!r.rawv || !r.k || !pub.equals(r.k)) return; const x = { k: pub, salt, seq: r.seq, v: Buffer.from(r.rawv), sig: Buffer.from(r.sig || '') }; if (!checkNote(pub, salt, x)) return; copies++; holders.push(n.ip); if (!best || x.seq > best.seq) best = x; return copies >= enough; }); return { note: best, copies, at, holders }; }
   // Leaves a signed note with the computers closest to its address.
   async put(x) { const { at } = await this.get(x.k, x.salt), r = await Promise.all(at.filter(n => n.token).map(n => this.ask(n, 'put', { k: x.k, salt: x.salt || undefined, seq: x.seq, sig: x.sig, token: n.token, v: { ready: x.v } }))); return r.filter(Boolean).length; }
 }
