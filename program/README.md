@@ -40,7 +40,7 @@ Visitors come in through the devices that can be reached. Put two of those in yo
 
 It installs Node and the program, makes it start by itself (also after a power cut), approves your phone, brings your sites over, and shows the number address to put in your domain's A records. The word `agree` accepts the terms of Let's Encrypt (letsencrypt.org/repository). The same line brings the program up to date later.
 
-**Another device:** on the desk, tap Add a device, and type the code on the new device. For another rented server, use the same line with only the code after `--`. It works once, for 15 minutes. A new device can get the program from `https://YOUR-ADDRESS/program.zip`.
+**Another device:** on the desk, tap Add a device, and type the code on the new device. For a rented server the desk gives a ready text: paste it in the “start script”, “user data” or “cloud-init” box while you order the server, and it sets itself up and joins. It works once, for an hour. A new device can get the program from `https://YOUR-ADDRESS/program.zip`.
 
 ## When everything else is gone
 

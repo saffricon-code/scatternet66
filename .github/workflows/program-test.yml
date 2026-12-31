@@ -5,7 +5,7 @@ name: Program test
 on:
   workflow_dispatch:
     inputs:
-      part: { description: What to test, type: choice, options: [everything, old network], default: everything }
+      part: { description: What to test, type: choice, options: [everything, old network, two servers], default: everything }
 permissions:
   contents: read
 jobs:
@@ -19,6 +19,7 @@ jobs:
       - run: node program/test-ring.mjs
       - run: node program/test.mjs
   server:
+    if: inputs.part != 'two servers'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     outputs: { public: "${{ steps.go.outputs.public }}" }
@@ -60,6 +61,30 @@ jobs:
           docker exec box sh -c 'systemctl show scatternet66 -p User,ActiveState; curl -s -o /dev/null -w "%{http_code} %{size_download}\n" -H "Host: bje66.com" http://localhost/'
           docker exec box sh -c 'cat /repo/server.sh | sh -s -- scatternet66.com' | head -3
           docker restart box >/dev/null; sleep 12; docker exec box curl -s http://localhost/status | head -c 200
+  # Two rented servers that set themselves up from a pasted start text. The second is locked like Oracle's: only port 22 is open.
+  two:
+    if: inputs.part != 'old network'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - run: |
+          docker build -q -t box - <<'D'
+          FROM ubuntu:24.04
+          RUN apt-get update -qq && apt-get install -y -qq systemd systemd-sysv curl ca-certificates iptables >/dev/null && mkdir -p /etc/iptables && touch /etc/iptables/rules.v4
+          CMD ["/sbin/init"]
+          D
+          docker network create w >/dev/null; for b in een twee; do docker run -d --name $b --network w --privileged --cgroupns=host -v /sys/fs/cgroup:/sys/fs/cgroup:rw --tmpfs /run box >/dev/null; done; sleep 5
+          docker exec twee sh -c 'iptables -A INPUT -m state --state RELATED,ESTABLISHED -j ACCEPT; iptables -A INPUT -i lo -j ACCEPT; iptables -A INPUT -p tcp --dport 22 -j ACCEPT; iptables -A INPUT -j REJECT --reject-with icmp-host-prohibited'
+          ip() { docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' $1; }
+          start() { docker exec -i $1 env -i PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin sh; }   # as bare as a start text runs
+          printf '#!/bin/sh\ncurl -fsSL https://scatternet66.com/server.sh | sh -s -- scatternet66.com BBS8WtZg7GA-stEquGBTswOUFWDPi7xJ064glLINtUzvfdAXgxvmPN77lTjcVUMNoSqfLI8ZfMVzAzqm2bOk-7Y\n' | start een | tail -12
+          echo "door before: $(docker exec een curl -s -m 5 -o /dev/null -w '%{http_code}' http://$(ip twee)/)"
+          code=$(docker exec een sh -c 'cd /opt/scatternet66 && node scatter66.mjs invite' | grep -o 'join-[A-Za-z0-9_-]*')
+          printf '#!/bin/sh\ncurl -fsSL https://scatternet66.com/server.sh | sh -s -- %s\n' "$code" | start twee | tail -9
+          sleep 25; echo "door after: $(docker exec een curl -s -m 5 http://$(ip twee)/)"
+          docker exec twee sh -c 'grep -c "dport \(80\|443\)" /etc/iptables/rules.v4'
+          docker stop een >/dev/null; for h in aiinnernet.com bje66.com ppuindex.com; do curl -s -m 20 -o /dev/null -w "first server off: $h %{http_code} %{size_download}\n" -H "Host: $h" http://$(ip twee)/; done
   find:
     needs: server
     runs-on: ubuntu-latest

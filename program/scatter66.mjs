@@ -48,7 +48,7 @@ try {
   else if (cmd === 'home' && a) { await tell('POST', { do: 'home', home: a, agree }); console.log('Saved.'); await status(); }
   else if (cmd === 'approve' && a) { const r = await tell('POST', { do: 'approve', number: a, name: ownerPhone ? 'Owner’s phone' : 'A phone', boss: ownerPhone }); console.log('Approved: ' + r.id); }
   else if (cmd === 'bring') { console.log('Copying. This can take a few minutes.'); const r = await tell('POST', { do: 'bring' }); console.log(`Brought over: ${[...r.sites, ...r.texts].join(', ')}${r.skipped.length ? '\nNot brought over: ' + r.skipped.join('; ') : ''}${r.missing.length ? '\nThese files could not be fetched from the present sites. Run bring again before you switch: ' + r.missing.join(', ') : ''}`); }
-  else if (cmd === 'invite') console.log(`On the new device, within 15 minutes:\n\n  node scatter66.mjs join ${(await tell('POST', { do: 'invite' })).code}\n\nThe code works once. Don't share it.`);
+  else if (cmd === 'invite') console.log(`On the new device, within an hour:\n\n  node scatter66.mjs join ${(await tell('POST', { do: 'invite' })).code}\n\nThe code works once. Don't share it.`);
   else if (cmd === 'newkey') console.log(`The map now has a new public address. Write it down in place of the old one:\n\n  ${(await tell('POST', { do: 'newkey' })).public}`);
   else if (cmd === 'join' && a) console.log(`Joined. There are now ${(await tell('POST', { do: 'join', code: a })).devices} devices.`);
   else if (['map', 'restore', 'read'].includes(cmd)) {
