@@ -277,14 +277,15 @@ globalThis.AIN = (() => {
   const get = async u => { try { const r = await fetch(u + (u.includes('?') ? '&' : '?') + 't=' + Date.now(), { signal: AbortSignal.timeout(25000) }); return r.ok ? await r.json() : null; } catch { return null; } };
   async function open(code, page) {
     head('Calling the pieces…'); tell(); $('ask').hidden = $('stage').hidden = $('keys').hidden = true;
-    const cards = places.map(([name]) => el('li', {}, el('span', { textContent: name }), el('small', { textContent: 'Asking' }))); $('net').replaceChildren(...cards); $('net').hidden = false;
+    const cards = places.map(([name, , late]) => el('li', {}, el('span', { textContent: name }), el('small', { textContent: late ? 'In reserve' : 'Asking' }))); $('net').replaceChildren(...cards); $('net').hidden = false;
     try {
       const { id } = await AIN.derive(code), pile = RS.pile(), full = () => { const s = pile.best(); return s && s.got.size >= s.k ? s : null; };
-      await new Promise(done => { let left = places.length, timer; places.forEach(async ([, base], i) => {
+      // A place marked "late" is a reserve: it is only asked when the others have too few pieces, or are slow.
+      await new Promise(done => { let left = 0, timer, spare = places.filter(p => p[2]); const more = () => { const s = spare; spare = []; run(s); }, run = l => { left += l.length; l.forEach(async p => { const [, base] = p, i = places.indexOf(p);
         const ix = await get(base + 'index.json?id=' + id), l = (await Promise.all((ix?.pieces || []).filter(f => String(f).startsWith(id + '.')).slice(0, 20).map(f => get(base + 'pieces/' + f).then(async j => j?.id === id && await RS.check(j) ? j : null)))).filter(Boolean);
         l.forEach(j => pile.add(j, i)); cards[i].classList.toggle('has', l.length > 0); cards[i].lastChild.textContent = !ix ? 'No answer' : l.length ? `${l.length} ${l.length === 1 ? 'piece' : 'pieces'}` : 'No piece';
-        if (!--left) done(); else if (!timer && full()) timer = setTimeout(done, 1200);
-      }); });
+        left--; if (full()) { if (!left) done(); else timer ||= setTimeout(done, 1200); } else if (!left) { if (spare.length) more(); else done(); }
+      }); }; setTimeout(() => { if (!full() && spare.length) more(); }, 5000); run(places.filter(p => !p[2])); });
       const s = full(), some = pile.best(); if (!s) { head(some ? 'Too few pieces answered' : 'Nothing answers to that code', some ? `${some.got.size} of the ${some.k} pieces needed came back. Try again in a few minutes.` : 'Check each letter of the code.'); if (!first) $('ask').hidden = false; return; }
       const b = RS.whole(s), site = await AIN.unseal({ iv: AIN.b64(b.subarray(0, 12)), body: b.subarray(12) }, code);
       cur = { site, path: null, trail: [] }; $('net').hidden = true; head(site.name || site.host, `${own(site) ? 'Hosted on Scatternet66, updated' : `Copy of ${site.host}, saved`} ${day(site.made)}. Put together from ${s.k} of ${s.n} pieces. Ask about it in the chat.`);
@@ -321,7 +322,7 @@ globalThis.AIN = (() => {
   $('ask').onsubmit = e => { e.preventDefault(); const c = AIN.parseCode($('code').value); if (c) open(c); else tell(el('span', { textContent: 'That is not a full code. It has a name, then four groups of four.' })); };
 
   function begin(r) {
-    const v = r?.structuredContent; if (r?.isError || !v) return head('This site can’t be shown', r?.content?.[0]?.text || ''); if (v.places?.length) places = v.places.map(p => [p.name, p.at]);
+    const v = r?.structuredContent; if (r?.isError || !v) return head('This site can’t be shown', r?.content?.[0]?.text || ''); if (v.places?.length) places = v.places.map(p => [p.name, p.at, p.late]);
     if (v.code) { first = v; open(v.code, v.page); } else { head('Open a site by its code'); $('ask').hidden = false; }
   }
   if (host === window || !host) head('This page opens inside Claude', 'Add Scatternet66 as a connector, then ask Claude to show a site.');

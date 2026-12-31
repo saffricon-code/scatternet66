@@ -17,6 +17,10 @@
    "at": "https://raw.githubusercontent.com/saffricon-code/ppuindex/main/nomad/"
   }
  ],
+ "reserve": {
+  "name": "Ample",
+  "at": "https://scatternet.ample.run/host/"
+ },
  "control": [
   "https://example.com/",
   "https://www.wikipedia.org/"
@@ -44,6 +48,11 @@
   {
    "host": "scatternet66.com",
    "expect": "Scatternet66"
+  },
+  {
+   "host": "scatternet.ample.run",
+   "expect": "Scatternet66",
+   "hourly": true
   }
  ],
  "ai": [

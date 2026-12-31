@@ -33,6 +33,7 @@ input,textarea,select{font:16px/1.45 Archivo,system-ui,sans-serif;width:100%;min
 <p>The site is locked, cut up and spread. The places can’t read what they carry.</p>
 <div id="map"><svg aria-hidden="true"></svg><div id="core" role="status">Not called yet</div></div>
 <p class="small soft">Tap a place to switch it off, as if it went down, then call again.</p>
+<div id="kept" hidden><h2>Sites kept here</h2><div class="row" id="keptlist" style="margin-top:12px"></div></div>
 <form id="callform"><label for="code">Code</label><input id="code" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Type or paste the code"><div class="row"><button id="call">Call it together</button><button type="button" class="quiet" id="try" hidden>Try the example</button></div><div class="say" id="callsay" role="status"></div><button type="button" class="quiet" id="link" hidden>Copy a direct link to this site</button></form>
 </div>
 <style>
@@ -277,7 +278,7 @@ globalThis.AIN = (() => {
   const pages = site => [...site.files.keys()].filter(isPage).sort((a, b) => (b === 'index.html') - (a === 'index.html') || a.split('/').length - b.split('/').length || a.localeCompare(b));
   return { cleanHost, slug, newCode, parseCode, derive, seal, unseal, unzip, sort, page, words, pages, where, find, isPage, b64, unb64 };
 })();
-</script><script>const PLACES={"list": [{"name": "aiinnernet.com", "at": ["https://raw.githubusercontent.com/saffricon-code/Aiinnernet-/main/nomad/"]}, {"name": "bje66.com", "at": ["https://raw.githubusercontent.com/saffricon-code/bje66-/main/nomad/"]}, {"name": "ppuindex.com", "at": ["https://raw.githubusercontent.com/saffricon-code/ppuindex/main/nomad/"]}, {"name": "Cloudflare", "at": ["https://scatternet66.saffricon.workers.dev/nomad/", "https://scatternet66.saffricon.workers.dev/host/"]}], "names": "https://scatternet66.saffricon.workers.dev/s/", "example": "AIINNERNET-YZKN-AA7B-1TS0-695E", "home": "https://scatternet66.com/", "note": "The pieces move to the next place about every 15 minutes. If a place loses its piece, the others rebuild it."};</script><script>{
+</script><script>const PLACES={"list": [{"name": "aiinnernet.com", "at": ["https://raw.githubusercontent.com/saffricon-code/Aiinnernet-/main/nomad/"]}, {"name": "bje66.com", "at": ["https://raw.githubusercontent.com/saffricon-code/bje66-/main/nomad/"]}, {"name": "ppuindex.com", "at": ["https://raw.githubusercontent.com/saffricon-code/ppuindex/main/nomad/"]}, {"name": "Cloudflare", "at": ["https://scatternet66.saffricon.workers.dev/nomad/", "https://scatternet66.saffricon.workers.dev/host/"]}, {"name": "Ample", "at": ["https://scatternet.ample.run/host/"], "late": true}], "names": ["https://scatternet66.saffricon.workers.dev/s/", "https://scatternet.ample.run/s/"], "example": "AIINNERNET-YZKN-AA7B-1TS0-695E", "home": "https://scatternet66.com/", "note": "The pieces move to the next place about every 15 minutes. If a place loses its piece, the others rebuild it. Ample keeps a full set in reserve, for when the others are short."};</script><script>{
   const $ = i => document.getElementById(i), el = (t, p = {}, ...k) => { const e = Object.assign(document.createElement(t), p); e.append(...k); return e; };
   const ls = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
   const say = (id, t, good) => { $(id).textContent = t; $(id).classList.toggle('good', !!good); };
@@ -299,7 +300,7 @@ globalThis.AIN = (() => {
   function map() {
     const l = all(); $('map').querySelectorAll('.place,.bit').forEach(x => x.remove());
     $('map').querySelector('svg').innerHTML = l.map((_, i) => { const [x, y] = spot(i, l.length); return `<line x1="${x}%" y1="${y}%" x2="50%" y2="50%" stroke="#2d568d" stroke-width="2" stroke-dasharray="3 7"/>`; }).join('');
-    l.forEach((p, i) => { const [x, y] = spot(i, l.length), b = el('button', { type: 'button', className: 'place' + (p.on && p.got ? ' has' : ''), onclick: () => { p.on = !p.on; p.got = 0; core('Not called yet'); map(); } }, el('span', { textContent: p.name }), el('small', { textContent: !p.on ? 'Switched off' : p.got === undefined ? 'On' : p.got ? `${p.got} ${p.got === 1 ? 'piece' : 'pieces'} here` : 'No piece' })); b.setAttribute('aria-pressed', p.on); b.style.left = x + '%'; b.style.top = y + '%'; b.style.width = `min(128px, ${96 / cols(l.length)}%)`; $('map').append(b); });
+    l.forEach((p, i) => { const [x, y] = spot(i, l.length), b = el('button', { type: 'button', className: 'place' + (p.on && p.got ? ' has' : ''), onclick: () => { p.on = !p.on; p.got = 0; core('Not called yet'); map(); } }, el('span', { textContent: p.name.replaceAll('.', '\u200b.') }), el('small', { textContent: !p.on ? 'Switched off' : p.got === undefined ? (p.late ? 'In reserve' : 'On') : p.got ? `${p.got} ${p.got === 1 ? 'piece' : 'pieces'} here` : 'No piece' })); b.setAttribute('aria-pressed', p.on); b.style.left = x + '%'; b.style.top = y + '%'; b.style.width = `min(128px, ${96 / cols(l.length)}%)`; $('map').append(b); });
   }
   const core = (t, whole) => { $('core').textContent = t; $('core').classList.toggle('whole', !!whole); };
   async function fly(from) { const n = all().length, bits = from.map(i => { const [x, y] = spot(i, n), b = el('span', { className: 'bit' }); b.style.left = x + '%'; b.style.top = y + '%'; $('map').append(b); return b; }); await new Promise(r => setTimeout(r, 60)); bits.forEach((b, i) => { b.style.left = 50 + (i % 2 ? 4 : -4) + '%'; b.style.top = 50 + (i > 1 ? 5 : -2) + '%'; }); await new Promise(r => setTimeout(r, 850)); bits.forEach(b => b.remove()); }
@@ -311,6 +312,17 @@ globalThis.AIN = (() => {
     for (const base of p.at) { const ix = await ask(base, 'index.json' + (/^https?:/.test(base) ? '?id=' + id : '')); if (!ix) continue; const l = await Promise.all((ix.pieces || []).filter(f => String(f).startsWith(id + '.')).slice(0, 20).map(async f => { const j = await ask(base, 'pieces/' + f); return j?.id === id && await RS.check(j) ? j : null; })), out = l.filter(Boolean); if (out.length) return out; }
     return [];
   }
+  // Asks the places together. As soon as one whole copy is in, the slower ones get a little longer to offer a newer one.
+  // A place marked "late" is a reserve: it is only asked when the others have too few pieces, or are slow.
+  function summon(l, id, linger, hear = () => {}) {
+    const pile = RS.pile(), full = () => { const s = pile.best(); return s && s.got.size >= s.k ? s : null; };
+    return new Promise(done => {
+      let left = 0, timer, spare = l.filter(p => p.late && p.on); const end = () => { clearTimeout(timer); clearTimeout(slow); done(pile); };
+      const run = ps => { left += ps.length; for (const p of ps) from(p, id).then(js => { hear(p, js); for (const j of js) pile.add(j, l.indexOf(p)); left--; step(); }); };
+      const more = () => { const s = spare; spare = []; run(s); }, step = () => { if (full()) { if (!left) end(); else timer ||= setTimeout(end, linger); } else if (!left) { if (spare.length) more(); else end(); } };
+      const slow = setTimeout(() => { if (!full() && spare.length) more(); }, 5000); run(l.filter(p => !p.late)); if (!left) step();
+    });
+  }
   const day = d => new Date(d).toLocaleDateString('en-ZA', { day: 'numeric', month: 'long', year: 'numeric' });
   const opened = (set, code) => { const b = RS.whole(set); return AIN.unseal({ iv: AIN.b64(b.subarray(0, 12)), body: b.subarray(12) }, code); };
   let busy = false;
@@ -318,8 +330,8 @@ globalThis.AIN = (() => {
     const code = AIN.parseCode(text); if (busy) return; if (!code) return say('callsay', 'That is not a full code. It has a name, then four groups of four.');
     busy = true; $('link').hidden = true; $('call').disabled = true; core('Calling…'); say('callsay', 'Calling the pieces…', true); $('map').scrollIntoView({ block: 'center', behavior: 'smooth' });
     try {
-      const { id } = await AIN.derive(code), l = all(), res = await Promise.all(l.map(p => from(p, id))), pile = RS.pile();
-      l.forEach((p, i) => { p.got = p.on ? res[i].length : undefined; for (const j of res[i]) pile.add(j, i); }); map(); const best = pile.best();
+      const { id } = await AIN.derive(code), l = all(); for (const p of l) p.got = undefined;
+      const pile = await summon(l, id, 4000, (p, js) => { if (p.on) p.got = js.length; }); map(); const best = pile.best();
       if (!best) { core('Nothing found'); return say('callsay', 'No pieces answer to that code. Check each letter, and that the places are on.'); }
       const { k, n, got } = best;
       if (got.size < k) { core(`${got.size} of ${k} needed`); return say('callsay', `Found ${got.size} of the ${k} pieces needed. Switch a place on, or add a piece you keep yourself.`); }
@@ -330,6 +342,10 @@ globalThis.AIN = (() => {
   }
   $('callform').onsubmit = e => { e.preventDefault(); call($('code').value); };
   if (PLACES.example) { $('try').hidden = false; $('try').onclick = () => { $('code').value = PLACES.example; call(PLACES.example); }; }
+
+  // ---- sites that are always kept on this page: one tap, or a link that ends in #its-name ----
+  const kept = PLACES.sites || [], asked = () => kept.find(s => '#' + s.short === location.hash.toLowerCase());
+  if (kept.length) { $('kept').hidden = false; $('keptlist').replaceChildren(...kept.map(s => el('button', { type: 'button', className: 'quiet', textContent: s.name, onclick: () => { $('code').value = s.code; call(s.code); } }))); }
 
   // ---- showing it ----
   let cur = null; const hosted = s => s.host.endsWith('.scatternet66.com');
@@ -395,10 +411,7 @@ globalThis.AIN = (() => {
       const { id } = await AIN.derive(code); let site = null;
       for (let t = 0; t < 2 && !site; t++) {
         if (t) await new Promise(r => setTimeout(r, 1500));
-        const pile = RS.pile(), full = () => { const s = pile.best(); return s && s.got.size >= s.k ? s : null; };
-        // As soon as one whole copy is in, the slower places get one more second to offer a newer one.
-        await new Promise(done => { let left = places.length, timer; if (!left) done(); for (const p of places) from(p, id).then(l => { for (const j of l) pile.add(j, p); if (!--left) done(); else if (!timer && full()) timer = setTimeout(done, 1000); }); });
-        const s = full(); if (s) site = await opened(s, code).catch(() => null);
+        const s = (await summon(places, id, 1000)).best(); if (s && s.got.size >= s.k) site = await opened(s, code).catch(() => null);
       }
       if (!site) throw 0; show(site);
     } catch { $('spin').hidden = true; $('again').hidden = false; $('visitsay').textContent = 'This site can’t be opened right now.'; $('visitmore').textContent = 'Please try again in a few minutes.'; }
@@ -409,10 +422,11 @@ globalThis.AIN = (() => {
   // A hosted site has a plain address, such as scatternet66.com/koos-slaghuis. Its name is looked up and the site opens in the same way.
   async function named() {
     const n = PLACES.names && location.pathname.match(/^\/([a-z0-9][a-z0-9-]{1,38}[a-z0-9])\/?$/i)?.[1].toLowerCase(); if (!n || inClaude) return;
-    const go = async () => { $('home').hidden = true; $('visit').hidden = false; $('spin').hidden = false; $('again').hidden = true; $('visitsay').textContent = 'Opening the site…'; $('visitmore').textContent = 'Putting it together from its pieces.'; let r = null; for (let i = 0; i < 2 && !r; i++) try { r = await fetch(PLACES.names + n + '.json', { signal: AbortSignal.timeout(15000) }); } catch {}
+    const go = async () => { $('home').hidden = true; $('visit').hidden = false; $('spin').hidden = false; $('again').hidden = true; $('visitsay').textContent = 'Opening the site…'; $('visitmore').textContent = 'Putting it together from its pieces.'; let r = null; const books = [PLACES.names].flat(); for (const b of books.length > 1 ? books : [...books, ...books]) { try { r = await fetch(b + n + '.json', { signal: AbortSignal.timeout(books.length > 1 ? 9000 : 15000) }); } catch {} if (r && r.status < 500) break; r = null; }
       if (r?.ok) { const j = await r.json(); $('again').onclick = go; return visit(j.code); } $('spin').hidden = true; $('again').hidden = !!r; $('visitsay').textContent = r ? 'There is no site at this address.' : 'This site can’t be opened right now.'; $('visitmore').textContent = r ? 'Check the spelling.' : 'Please try again in a few minutes.'; }; $('again').onclick = go; go();
   }
-  if (!linked()) named(); addEventListener('hashchange', () => { if (hashed()) location.reload(); });
+  const direct = () => { const s = asked(); if (s) { $('again').onclick = () => visit(s.code); visit(s.code); } return s; };
+  if (!direct() && !linked()) named(); addEventListener('hashchange', () => { if (!direct() && hashed()) location.reload(); });
 }
 </script>
 </body></html>
