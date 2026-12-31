@@ -15,6 +15,7 @@ const HELP = `
 
 With the platform running, from a second window:
   node scatter66.mjs status                 what is up, what needs attention
+  node scatter66.mjs check                  look at everything once now, and send alerts if something is wrong
   node scatter66.mjs home ADDRESS --agree   your platform's own address, such as scatternet66.com.
                                             --agree accepts the terms of Let's Encrypt (letsencrypt.org/repository) for free certificates
   node scatter66.mjs approve NUMBER [--owner]   let a phone host sites; --owner lets it manage devices and phones too
@@ -50,6 +51,7 @@ try {
   else if (cmd === 'home' && a) { await tell('POST', { do: 'home', home: a, agree }); console.log('Saved.'); await status(); }
   else if (cmd === 'approve' && a) { const r = await tell('POST', { do: 'approve', number: a, name: ownerPhone ? 'Owner’s phone' : 'A phone', boss: ownerPhone }); console.log('Approved: ' + r.id); }
   else if (cmd === 'bring') { console.log('Copying. This can take a few minutes.'); const r = await tell('POST', { do: 'bring' }); console.log(`Brought over: ${[...r.sites, ...r.texts].join(', ')}${r.skipped.length ? '\nNot brought over: ' + r.skipped.join('; ') : ''}${r.missing.length ? '\nThese files could not be fetched from the present sites. Run bring again before you switch: ' + r.missing.join(', ') : ''}`); }
+  else if (cmd === 'check') { const r = await tell('POST', { do: 'check' }); console.log(r.all_fine ? 'Everything is fine.' : 'Needs attention:\n  ' + r.needs_attention.join('\n  ')); console.log(Object.entries(r.sites).map(([h, s]) => `${h}: ${s}`).join('\n')); }
   else if (cmd === 'invite') console.log(`On the new device, within an hour:\n\n  node scatter66.mjs join ${(await tell('POST', { do: 'invite' })).code}\n\nThe code works once. Don't share it.`);
   else if (cmd === 'newkey') console.log(`The map now has a new public address. Write it down in place of the old one:\n\n  ${(await tell('POST', { do: 'newkey' })).public}`);
   else if (cmd === 'join' && a) console.log(`Joined. There are now ${(await tell('POST', { do: 'join', code: a })).devices} devices.`);

@@ -162,9 +162,9 @@ export class Place {
     this.seenSites = Object.fromEntries(list.map(s => [s.host, bad.get(s.host) || 'fine'])); this.watched = Date.now();
     for (const s of list) { const kept = this.records().some(r => r.host === s.host); await this.alarm('site:' + s.host, bad.has(s.host) ? `${s.host} is down` : null, bad.has(s.host) ? `${bad.get(s.host)} First seen at ${when(Date.now())}.${kept ? ` Its copy still opens at ${this.homeUrl()}${s.host}/` : ''}` : `${s.host} is back`); }
   }
-  async guard() {
-    const r = this.ring, slept = Date.now() - (this.guarded || 0) > 5 * MIN; this.guarded = Date.now(); if (slept && !this.quick) r.since = Date.now(); // after this device itself was asleep or off, the others first get time to answer
-    const up = Date.now() - r.since; if (up < (this.quick ? 0 : 5 * MIN)) return; for (const d of r.devices()) { const away = d.id === this.me.id ? 0 : r.seen.has(d.id) ? r.ago(d.id) : up; await this.alarm('dev:' + d.id, away > (this.missAfter ?? 30 * MIN) ? `${d.name} is not answering` : null, away > (this.missAfter ?? 30 * MIN) ? `The device ${d.name} has been away for ${Math.round(away / MIN)} minutes. Check its power and internet. Your sites ${r.shortOf().every(x => x.up >= 2) ? 'still open' : 'may not open'}.` : `${d.name} is back`); }
+  async guard(sure) {
+    const r = this.ring, slept = Date.now() - (this.guarded || 0) > 5 * MIN; this.guarded = Date.now(); if (slept && !this.quick && !sure) r.since = Date.now(); // after this device itself was asleep or off, the others first get time to answer
+    const up = Date.now() - r.since; if (!sure && up < (this.quick ? 0 : 5 * MIN)) return; for (const d of r.devices()) { const away = d.id === this.me.id ? 0 : r.seen.has(d.id) ? r.ago(d.id) : up; await this.alarm('dev:' + d.id, away > (this.missAfter ?? 30 * MIN) ? `${d.name} is not answering` : null, away > (this.missAfter ?? 30 * MIN) ? `The device ${d.name} has been away for ${Math.round(away / MIN)} minutes. Check its power and internet. Your sites ${r.shortOf().every(x => x.up >= 2) ? 'still open' : 'may not open'}.` : `${d.name} is back`); }
     const lost = r.shortOf().filter(x => x.up < 2); await this.alarm('pieces', lost.length ? 'A site has too few pieces' : null, lost.length ? `${lost.map(x => x.name || 'A site').join(', ')} can’t be put together from the devices that are up. Switch the missing devices on.` : 'All sites can be put together again');
     const late = this.names().map(n => [n, this.store.json('cert:' + n)]).filter(([, c]) => c && c.until - Date.now() < (c.until - c.from) / 6); await this.alarm('certs', late.length ? 'A certificate is running out' : null, late.length ? `${late.map(([n, c]) => `${n} until ${dayOf(c.until)}`).join(', ')}. ${this.store.json('trouble:' + late[0][0])?.why || ''}` : 'The certificates are in order');
   }
@@ -194,6 +194,8 @@ export class Place {
       case 'newkey': { if (!who.local) throw new Error('Do this on one of the devices itself.'); const k = newKey(); s.set('own', { pub: k.pub.toString('hex'), secret: k.secret.toString('hex') }); return { public: this.owner().show }; }
       case 'dns': { boss(); const domain = AIN.cleanHost(x.domain); if (!domain || !/^\w{16,64}$/.test(x.password || '')) throw new Error('Give the domain and its Dynamic DNS password from Namecheap.'); s.set('secret:dns', { domain, password: x.password }); await s.del('dns:told'); this.checkDoor().catch(() => {}); return { ok: 1 }; }
       case 'bring': { boss(); return await this.bring(); }
+      // One full look at everything, for a device that sleeps between visits and is woken for it by a timer outside.
+      case 'check': { if (!who.local) throw new Error('Do this on the device itself.'); await r.round(); await this.checkDoor(); await this.certs(); if (r.leader()) await this.watch(); await this.guard(true); return { all_fine: !this.problems().length, needs_attention: this.problems(), sites: this.seenSites || {} }; }
       case 'test': { boss(); return { sent: await this.notify('Test', 'This is only a test. Everything is fine.', 'test') }; }
       default: throw new Error('Not known here.');
     }
