@@ -1,22 +1,67 @@
 # The Scatternet66 program
 
-A hosting platform for a device of your own. It needs Node 20 or newer and nothing else.
+A hosting platform on devices of your own. It does everything GitHub and Cloudflare did for Scatternet66, so it can run without them. It needs Node 20 or newer and nothing else.
 
-- `node scatter66.mjs start`: opens the hosting platform at http://localhost:6600 on that device. It also keeps a full set of the sealed pieces of every public site, and works on the old network every hour. Add `--wifi` to let others on the same Wi-Fi open the sites. They can't change anything.
-- `node scatter66.mjs map PUBLIC-ADDRESS`: fetches the map from the old network alone.
-- `node scatter66.mjs restore bje66.com PUBLIC-ADDRESS`: finds a site through the map and puts the whole site back in a folder.
-- `node scatter66.mjs read bje66.com PUBLIC-ADDRESS`: reads a site's text from the old network alone, even if every place is gone.
-- `node test.mjs`: tests everything on a practice network of 300 computers.
+## What took the place of what
 
-## A scatter that rides on another scatter
+| Job | Was done by | Now |
+|---|---|---|
+| Front page, plain addresses, hosting desk | GitHub Pages | the program |
+| Real websites on their own domain names | GitHub Pages | the program, straight from the pieces |
+| Security certificates (https) | GitHub and Cloudflare | the program, with Let's Encrypt |
+| Keeping the pieces | four GitHub repositories and Cloudflare | your own devices |
+| Moving the pieces every 15 minutes | GitHub Actions and a Cloudflare timer | your devices between themselves |
+| Watching the sites, alerts | Cloudflare, and GitHub's emails | the program, straight to your phone |
+| The connection to Claude | Cloudflare | the program, at `https://YOUR-ADDRESS/mcp` |
+| The signed map on the old network | the program | the program |
 
-Whole websites are scattered in pieces over a few places. The old network, Mainline, is the network of ordinary computers that BitTorrent programs have formed since 2005. By its published rules (BEP 44) anyone may leave small notes there. So it carries the map: where the pieces are now, and which public sites there are. The owner signs the map, so nobody else can send you to a false place. The only thing you need to find everything again is the owner's public address.
+## What it still needs from outside
+
+- **A device that stays on and that visitors can reach.** A phone line usually can't be reached. A home line can, if the router sends ports 80 and 443 to the device (the program asks the router by itself). A small rented server always can. Devices that can't be reached still count: they hold pieces and phone the others.
+- **Your domain names**, pointed at that device.
+- **Let's Encrypt** (a non-profit) for the certificates. Without a certificate, browsers and Claude refuse a site.
+- Alerts travel through your phone's own notification service. It can't read them.
+
+## How many devices
+
+- **One:** works, but your sites are down when it is off.
+- **Two:** each keeps every piece. One may go down.
+- **Three or more:** every piece is on two devices and moves on every 15 minutes. Any two may go down. With many large sites the moves come further apart, so all devices together use about 1 GB of data a day at most.
+
+Visitors come in through the devices that can be reached. Put two of those in your domain's A records, in different places, and browsers go to the second when the first is down.
+
+## Start
+
+**Windows:** install Node from nodejs.org, then double-click `START.bat`.
+**Linux or Mac:** `node scatter66.mjs start`, then open the address it shows.
+**A rented Linux server:** put this folder in `/opt/scatternet66`, then run these, with your own desk number:
+
+    sudo node scatter66.mjs install
+    sudo node scatter66.mjs approve YOUR-DESK-NUMBER --owner
+    sudo node scatter66.mjs bring
+    sudo node scatter66.mjs home scatternet66.com --agree
+    sudo node scatter66.mjs status
+
+`install` makes it start by itself, also after a power cut. `--agree` accepts the terms of Let's Encrypt (letsencrypt.org/repository). `status` shows the number address to put in your domain's A records.
+
+**Another device:** on the desk, tap Add a device, and type the code on the new device. It works once, for 15 minutes. A new device can get the program from `https://YOUR-ADDRESS/program.zip`.
+
+## When everything else is gone
+
+On any computer with this program and your public address (64 letters and numbers, not a secret; `status` shows it):
+
+    node scatter66.mjs restore bje66.com PUBLIC-ADDRESS
+
+It finds the signed map on the old network, then the pieces, and puts the whole site back in a folder. `read` gets only the text, from strangers' computers alone, even when none of your devices is left.
+
+## Private
+
+The folder `my-data` holds your keys and certificates. Never share it. If a device is stolen, take it out on the desk straight away: the others then get a new key. The thief could still sign a false map with the old owner's key, so also run `node scatter66.mjs newkey` on one of the others and keep the new public address.
 
 ## Limits
 
-- The old network forgets a note after about two hours, so `start` must keep running on one device.
-- It holds small text only. The program shares no downloads.
-- Sites added on this device's own desk are only on this device and its Wi-Fi. To put a site on the internet, use the hosting desk at https://scatternet66.com/host/.
-- `my-data` holds your private key and your sites. Never share or upload that folder.
+- Websites are pages, pictures and scripts. Forms don't send, and there is no database.
+- 100 sites, 600 MB together, 20 MB each once squeezed.
+- The program doesn't update itself.
 
 © 2026. Property of BJ Engelbrecht. All rights reserved.

@@ -1,34 +1,52 @@
 name: Program test
-# Tests the program on the real old network. Only started by hand.
-# One machine scatters the signed map and the locked texts with a throw-away key. A second, fresh machine gets only the public address.
+# Tests the program on fresh machines. Only started by hand.
+# ring: several devices holding and moving pieces, on Linux, Windows and Mac. server: installed like on a rented server, with the real sites brought over,
+# and the map on the real old network under a throw-away key. find: another fresh machine that gets only the public address.
 on:
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
-  scatter:
-    runs-on: ubuntu-latest
+  ring:
+    strategy: { fail-fast: false, matrix: { os: [ubuntu-latest, windows-latest, macos-latest] } }
+    runs-on: "${{ matrix.os }}"
     timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - run: node program/test-ring.mjs
+      - run: node program/test.mjs
+  server:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
     outputs: { public: "${{ steps.go.outputs.public }}" }
     steps:
       - uses: actions/checkout@v6
-      - run: node program/test.mjs
+      - run: |
+          sudo cp -r program /opt/scatternet66 && sudo cp "$(which node)" /usr/local/bin/node 2>/dev/null || true
+          cd /opt/scatternet66
+          sudo env -u SUDO_USER /usr/local/bin/node scatter66.mjs install
+          sleep 4
+          systemctl show scatternet66 -p User,ActiveState
+          node scatter66.mjs status || true
+          sudo /usr/local/bin/node scatter66.mjs bring
+          for h in aiinnernet.com bje66.com ppuindex.com; do curl -s -o /dev/null -w "$h %{http_code} %{size_download}\n" -H "Host: $h" http://localhost/; done
+          for f in recycler-extension.zip popup-shot.png; do curl -s -H "Host: aiinnernet.com" "http://localhost/$f" | sha256sum; curl -sL "https://aiinnernet.com/$f" | sha256sum; done
+          curl -s http://localhost/program.zip -o /tmp/p.zip && unzip -t /tmp/p.zip | tail -1
+          sudo kill -9 "$(systemctl show scatternet66 -p MainPID --value)"; sleep 8; curl -s http://localhost/status | head -c 400; echo
       - id: go
         run: |
-          node program/scatter66.mjs scatter
-          echo "public=$(node -p "JSON.parse(require('fs').readFileSync('program/my-data/owner-key.json')).pub")" >> "$GITHUB_OUTPUT"
-          rm -r program/my-data
+          for i in $(seq 60); do sudo journalctl -u scatternet66 --no-pager | grep -q "old network: the map" && break; sleep 10; done
+          sudo journalctl -u scatternet66 --no-pager | tail -20 | cut -c1-300
+          echo "public=$(sudo /usr/local/bin/node /opt/scatternet66/scatter66.mjs status | grep -oE '[0-9a-f]{64}')" >> "$GITHUB_OUTPUT"
   find:
-    needs: scatter
+    needs: server
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    env: { PUBLIC: "${{ needs.scatter.outputs.public }}", SHORT: "1" }
+    env: { PUBLIC: "${{ needs.server.outputs.public }}", SHORT: "1" }
     steps:
       - uses: actions/checkout@v6
       - run: |
           cd program
           node scatter66.mjs map "$PUBLIC"
-          node scatter66.mjs restore bje66.com "$PUBLIC" back/bje66
-          node scatter66.mjs restore ppuindex.com "$PUBLIC" back/ppuindex
+          node scatter66.mjs read bje66.com "$PUBLIC"
           node scatter66.mjs read saffricon.com "$PUBLIC"
-          find back -type f | xargs ls -l | awk '{print $5, $9}'

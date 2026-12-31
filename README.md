@@ -27,7 +27,7 @@ With the Scatternet66 connector, ask Claude to show a site, to answer from it, o
 
 - `index.html`: the page where a code is typed. `chat.html`: the same thing inside a Claude chat.
 - `net.json`: the public list of places and sites. Only public websites belong in it.
-- `404.html`: opens hosted sites at their plain addresses. `host/`: the hosting desk. `program/`: the program for a device of your own.
+- `404.html`: opens hosted sites at their plain addresses. `host/`: the hosting desk. `program/`: the platform for devices of your own. It can run without GitHub and Cloudflare; see its own README.
 - `.github/workflows/alert.yml`: posts the watchman's messages.
 
 © 2026. Property of BJ Engelbrecht. All rights reserved.

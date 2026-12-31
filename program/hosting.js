@@ -52,5 +52,5 @@ globalThis.HOST = (() => {
   }
   // Clears pieces that never became a site, and puts the public list right again if two changes came too close together.
   async function tidy(db) { const every = await db.list('site:'), used = new Set(every.flatMap(x => [x.metadata?.id, x.metadata?.w])); for (const x of (await db.list('h:')).filter(x => !used.has(x.name.slice(2, 34)) && Date.now() - (x.metadata?.at || 0) > 36e5).slice(0, 20)) await db.del(x.name); const l = every.filter(x => x.metadata?.open), o = await read(db, 'open', []), out = []; for (const x of l) { const name = x.name.slice(5), have = o.find(y => y.name === name && y.t === x.metadata.t); const r = have || await read(db, x.name); if (r?.open) out.push(r); } if (JSON.stringify(out.map(x => [x.name, x.t]).sort()) !== JSON.stringify(o.map(x => [x.name, x.t]).sort())) await db.put('open', JSON.stringify(out)); return out.length; }
-  return { handle, tidy, deskId, line, hex, NAME, KEPT };
+  return { handle, tidy, allowed, deskId, line, hex, NAME, KEPT };
 })();
