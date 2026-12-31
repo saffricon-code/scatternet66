@@ -17,7 +17,9 @@ const pipe = async (b, t) => new Uint8Array(await new Response(new Blob([b]).str
 export async function scatter(net, key, id, blob, now = Date.now()) {
   const { k, n } = spread(blob.length), hour = hourOf(now), seq = Math.floor(now / 1000), copies = []; if (n > 40) throw new Error('Too large for the old network');
   const cut = RS.cut(blob, n, k).map((b, p) => { const h = Buffer.alloc(12); h[0] = 66; h[1] = 1; h[2] = k; h[3] = n; h[4] = p; h.writeUInt32BE(blob.length, 5); return note(key, saltOf(id, p, hour), seq, Buffer.concat([h, b])); });
-  for (let i = 0; i < cut.length; i += 4) copies.push(...await Promise.all(cut.slice(i, i + 4).map(x => net.put(x)))); return { k, n, copies };
+  for (let i = 0; i < cut.length; i += 4) copies.push(...await Promise.all(cut.slice(i, i + 4).map(x => net.put(x))));
+  for (const [i, c] of copies.entries()) if (c < 4) copies[i] = Math.max(c, await net.put(cut[i])); // a slice that found too few takers is offered once more
+  return { k, n, copies };
 }
 export async function gather(net, pub, id, now = Date.now()) {
   const hour = hourOf(now), holders = new Set();
@@ -35,7 +37,7 @@ const PLACE = /^https:\/\/|^http:\/\/\d+\.\d+\.\d+\.\d+[:/]/; // a bare number a
 export async function readMap(net, pub, now) { const r = await gather(net, pub, MAP, now); if (!r) return null; const m = await unzip(r.blob); if (m.v !== 1 || !Array.isArray(m.at) || !Array.isArray(m.sites)) return null; m.at = m.at.filter(u => typeof u === 'string' && PLACE.test(u)); return { ...m, holders: r.holders }; }
 export const netOf = (data, options = {}) => { const file = join(data, 'friends.json'), net = new Mainline({ friends: load(file, []), ...options }); net.keep = () => { try { swap(file, JSON.stringify(net.friendsNow())); } catch {} }; return net; };
 // One round: the map, and the text of every public site.
-export async function round(net, key, { page, at, sites, blob }, now = Date.now()) { const m = await makeMap({ page, at, sites }, now), r = await scatter(net, key, MAP, m, now); let n = 0, least = Math.min(...r.copies); for (const s of sites) if (s.id) try { const b = await blob(s.id); if (!b || spread(b.length).n > 40) continue; const x = await scatter(net, key, s.id, b, now); least = Math.min(least, ...x.copies); n++; } catch {} return `the map and the texts of ${n} sites are with ${net.met.size} strangers' computers, at least ${least} copies of each slice`; }
+export async function round(net, key, { page, at, sites, blob }, now = Date.now()) { const m = await makeMap({ page, at, sites }, now), r = await scatter(net, key, MAP, m, now); let n = 0, least = Math.min(...r.copies); const map = r.copies.join(', '); for (const s of sites) if (s.id) try { const b = await blob(s.id); if (!b || spread(b.length).n > 40) continue; const x = await scatter(net, key, s.id, b, now); least = Math.min(least, ...x.copies); n++; } catch {} return `the map and the texts of ${n} sites are with ${net.met.size} strangers' computers, at least ${least} copies of each slice (map: ${map})`; }
 
 // ---- getting things back ----
 const js = async u => { try { const r = await fetch(u, { signal: AbortSignal.timeout(30000) }); return r.ok ? await r.json() : null; } catch { return null; } };

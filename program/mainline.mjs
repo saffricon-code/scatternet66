@@ -39,12 +39,14 @@ const outside = ip => { const [a, b] = ip.split('.').map(Number); return !(a ===
 export class Mainline {
   constructor({ start = [['router.bittorrent.com', 6881], ['dht.transmissionbt.com', 6881], ['router.utorrent.com', 6881], ['dht.libtorrent.org', 25401]], local = false, patience = 2500, friends = [] } = {}) { Object.assign(this, { start, local, patience, friends, id: randomBytes(20), open: new Map(), known: new Map(), n: 0, sent: 0, met: new Set(), votes: new Map() }); }
   async join() {
-    this.s = dgram.createSocket('udp4'); this.s.on('message', (m, from) => { let d; try { d = dec(m); } catch { return; } if (d.ip?.length >= 4) { const me = [...d.ip.subarray(0, 4)].join('.'); this.votes.set(me, (this.votes.get(me) || 0) + 1); } const t = d.t?.toString('hex'), w = this.open.get(t); if (!w || w.at !== from.address + ':' + from.port) return; this.open.delete(t); clearTimeout(w.timer); w.done(d.y?.[0] === 0x72 && d.r?.id?.length === 20 ? d.r : null, d); }); this.s.on('error', () => {});
+    this.s = dgram.createSocket('udp4'); this.s.on('message', (m, from) => { try { this.hear(m, from); } catch {} }); this.s.on('error', () => {});
     await new Promise((ok, no) => { this.s.once('error', no); this.s.bind(0, this.local ? '127.0.0.1' : undefined, ok); });
     const at = (await Promise.all(this.start.map(async ([h, port]) => { try { return { ip: this.local ? h : (await lookup(h, 4)).address, port }; } catch { return null; } }))).filter(Boolean).concat(this.friends); // friends: computers met before, so the well-known front doors are not essential
     this.gates = at; await this.near(this.id, null, at); return this.known.size;
   }
   friendsNow(n = 60) { return [...this.known.values()].slice(-n).map(({ ip, port }) => ({ ip, port })); }
+  // Anything can arrive from strangers, so every field is looked at before it is used.
+  hear(m, from) { const d = dec(m); if (Buffer.isBuffer(d.ip) && d.ip.length >= 4) { const me = [...d.ip.subarray(0, 4)].join('.'); this.votes.set(me, (this.votes.get(me) || 0) + 1); } if (!Buffer.isBuffer(d.t)) return; const t = d.t.toString('hex'), w = this.open.get(t); if (!w || w.at !== from.address + ':' + from.port) return; this.open.delete(t); clearTimeout(w.timer); const r = d.r, b = x => Buffer.isBuffer(x) ? x : undefined; w.done(b(d.y)?.[0] === 0x72 && b(r?.id)?.length === 20 ? { id: r.id, nodes: b(r.nodes), token: b(r.token), k: b(r.k), sig: b(r.sig), rawv: b(r.rawv), seq: Number.isSafeInteger(r.seq) ? r.seq : undefined } : null, d); }
   // The outside address of this line, as the other computers see it. Many of them mention it in their answers.
   seenAs() { const l = [...this.votes].sort((a, b) => b[1] - a[1])[0]; return l && l[1] >= 3 && (this.local || outside(l[0])) ? l[0] : null; }
   leave() { try { this.s.close(); } catch {} }

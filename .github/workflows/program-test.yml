@@ -4,10 +4,13 @@ name: Program test
 # and the map on the real old network under a throw-away key. find: another fresh machine that gets only the public address.
 on:
   workflow_dispatch:
+    inputs:
+      part: { description: What to test, type: choice, options: [everything, old network], default: everything }
 permissions:
   contents: read
 jobs:
   ring:
+    if: inputs.part == 'everything'
     strategy: { fail-fast: false, matrix: { os: [ubuntu-latest, windows-latest, macos-latest] } }
     runs-on: "${{ matrix.os }}"
     timeout-minutes: 15
