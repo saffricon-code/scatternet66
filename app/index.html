@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Scatternet66</title><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0a2a54">
+<link rel="manifest" href="/app/app.webmanifest"><link rel="icon" href="/app/icon-192.png"><link rel="apple-touch-icon" href="/app/icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,900&family=Archivo:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0a2a54;--deep:#061c3a;--up:#12396d;--line:#2d568d;--ink:#eef4fc;--soft:#b3c7e2;--lime:#a6e22e;--onlime:#0b2408;--warn:#ffcf70}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Fraunces,Georgia,serif;line-height:1.05;margin:0;text-wrap:balance}h1{font-size:clamp(33px,8.6vw,50px);font-weight:900}h2{font-size:26px}p{margin:0}
+button,.btn{font:700 16px/1.2 Archivo,system-ui,sans-serif;min-height:46px;padding:10px 18px;border:0;border-radius:12px;background:var(--lime);color:var(--onlime);cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+.quiet{background:var(--up)!important;color:var(--ink)!important}button:disabled{opacity:.5}
+input,textarea,select{font:16px/1.45 Archivo,system-ui,sans-serif;width:100%;min-height:48px;padding:11px 14px;border:2px solid var(--line);border-radius:12px;background:var(--deep);color:var(--ink)}input::placeholder,textarea::placeholder{color:#8fa9cb}label{font-weight:600}
+:focus-visible{outline:3px solid var(--lime);outline-offset:2px}.wrap{max-width:760px;margin:0 auto;padding-inline:18px}.soft{color:var(--soft)}.small{font-size:14px}.say{min-height:24px;font-weight:600;color:var(--warn)}.say.good{color:var(--lime)}
+.pick{position:relative;overflow:hidden}.pick input{position:absolute;inset:0;opacity:0;cursor:pointer}.pick:focus-within{outline:3px solid var(--lime);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+html,body{height:100%}body{display:grid;grid-template-rows:minmax(0,1fr) auto;overflow:hidden}
+#views{position:relative;min-height:0}.view{position:absolute;inset:0;overflow-y:auto;overscroll-behavior:contain}.view[hidden]{display:none}.view iframe{display:block;width:100%;height:100%;border:0;background:var(--bg)}
+.in{max-width:680px;margin:0 auto;padding:max(18px,env(safe-area-inset-top)) 18px 30px;display:grid;gap:22px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px}.top b{font-size:17px}.top button{flex:none}
+h1{font-size:clamp(34px,9.6vw,54px);line-height:1.04;margin:0;text-wrap:balance}h2{margin:0}#sub{margin:6px 0 0;color:var(--soft)}
+#issues{list-style:none;margin:0;padding:0;display:grid;gap:9px}#issues:empty{display:none}#issues li{background:#7d2323;color:#fff;border-radius:12px;padding:12px 14px;overflow-wrap:anywhere}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:3px 18px;margin-inline:-18px;scrollbar-width:none}.chips button{flex:none;background:none;border:2px solid var(--line);color:var(--ink,#eef5ff);font-weight:600;min-height:44px;padding:8px 14px;border-radius:22px}.chips [aria-pressed=true]{background:var(--lime);border-color:var(--lime);color:var(--onlime)}
+#net{position:relative;display:grid;gap:34px;padding-block:4px}#net svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#net line{stroke:var(--line);stroke-width:2;stroke-dasharray:1 7;stroke-linecap:round}#net line.on{stroke:var(--lime);stroke-dasharray:none}
+.r{position:relative;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:9px}.r.two{max-width:78%;width:100%;margin-inline:auto}
+.p{background:var(--up);border:2px solid var(--line);border-radius:14px;padding:10px 6px;display:grid;gap:8px;justify-items:center;align-content:space-between;text-align:center}a.btn{text-decoration:none}.p b{font-size:14px;line-height:1.2}.p small{color:var(--soft);font-size:13px}.p.has{border-color:var(--lime)}.p.out{opacity:.55;border-style:dashed}
+.bits{display:flex;gap:5px;min-height:26px;align-items:center}.bits i{width:26px;height:26px;border-radius:6px;background:var(--lime);color:var(--onlime);font:700 14px/26px Archivo,system-ui,sans-serif;text-align:center}.bits i.new{animation:land .5s ease-out}@keyframes land{from{transform:translateY(-16px) scale(.5);opacity:0}}
+#mid{position:relative;justify-self:center;background:var(--lime);color:var(--onlime);border-radius:16px;padding:12px 20px;text-align:center;max-width:82%}#mid b{display:block;font-size:17px;overflow-wrap:anywhere}#mid.few{background:#ff8f7a}
+.list{list-style:none;margin:0;padding:0;display:grid;gap:12px}.list li,.card{background:var(--deep);border-radius:16px;padding:16px;display:grid;gap:11px}.list b,.card h3{font-size:18px;overflow-wrap:anywhere;margin:0}.st{display:flex;align-items:center;gap:8px;color:var(--soft)}.dot{width:11px;height:11px;border-radius:50%;background:var(--lime);flex:none}.dot.off{background:#ff8f7a}.dot.un{background:var(--line)}
+.row{display:flex;gap:9px;flex-wrap:wrap}.row>*{flex:1 1 130px;text-align:center}.card p{margin:0}.facts{margin:0;display:grid;gap:7px}.facts div{display:flex;justify-content:space-between;gap:14px}.facts dt{color:var(--soft)}.facts dd{margin:0;text-align:right;font-weight:600}
+nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--deep);padding:5px 4px calc(5px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}nav button{background:none;color:var(--soft);border-radius:12px;min-height:54px;padding:5px 2px;display:grid;justify-items:center;gap:3px;font-size:13px;font-weight:600}nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}nav [aria-current]{color:var(--lime)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style></head><body>
+<div id="views">
+<main class="view" id="v-home"><div class="in">
+<div class="top"><b>Scatternet66</b><button class="quiet" id="again">Check now</button></div>
+<div role="status"><h1 id="head">Checking…</h1><p id="sub">Asking all the places.</p></div><ul id="issues"></ul>
+<section style="display:grid;gap:14px"><h2>Where the pieces are now</h2><div class="chips" id="chips" role="group" aria-label="Choose a website"></div>
+<div id="net"><svg aria-hidden="true"></svg><div class="r" id="r1"></div><div id="mid"><b id="midname"></b><span id="midsay"></span></div><div class="r two" id="r2"></div></div><p class="soft" id="next" style="margin:0"></p></section>
+<section class="card" id="keep"><h3>Keep this on your phone</h3><p id="keepsay">In Chrome, tap the three dots at the top right, then Add to Home screen.</p><button id="install" hidden>Add to Home screen</button></section>
+</div></main>
+<main class="view" id="v-sites" hidden><div class="in"><div class="top"><h2>Websites</h2><button class="quiet" id="again2">Check now</button></div><ul class="list" id="sites"></ul></div></main>
+<div class="view" id="v-host" hidden></div><div class="view" id="v-open" hidden></div>
+<main class="view" id="v-places" hidden><div class="in"><h2>Places</h2>
+<section class="card"><h3>GitHub</h3><dl class="facts" id="f-git"></dl></section>
+<section class="card"><h3>Cloudflare</h3><dl class="facts" id="f-cf"></dl></section>
+<section class="card"><h3>Ample</h3><dl class="facts" id="f-am"></dl><a class="btn quiet" href="https://scatternet.ample.run/host/" target="_blank" rel="noopener">Devices and alerts</a></section>
+<section class="card"><h3>Private store</h3><p>One more locked set is kept privately on GitHub. This screen can’t look inside it.</p></section></div></main>
+</div>
+<nav aria-label="Main"><button data-v="home" aria-current="page"><svg viewBox="0 0 24 24"><path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/></svg>Home</button><button data-v="sites"><svg viewBox="0 0 24 24"><path d="M3 5h18v14H3zM3 9.5h18M6 7.3h.01"/></svg>Websites</button><button data-v="host"><svg viewBox="0 0 24 24"><path d="M12 16V5M7.5 9.5 12 5l4.500 4.500M4 16v4h16v-4"/></svg>Host</button><button data-v="open"><svg viewBox="0 0 24 24"><path d="M14.500 9.500a5 5 0 1 0-4 4L12 15h2v2h2v2h4v-4z" transform="translate(1 0)"/></svg>Open</button><button data-v="places"><svg viewBox="0 0 24 24"><path d="M4 4h16v6H4zM4 14h16v6H4zM7.500 7h.01M7.500 17h.01"/></svg>Places</button></nav>
+<script>{const CF = /*CF*/'https://scatternet66.saffricon.workers.dev/', $ = i => document.getElementById(i), el = (t, p = {}, ...k) => { const e = Object.assign(document.createElement(t), p); e.append(...k); return e; };
+const get = async (u, ms = 15000) => { try { const r = await fetch(u + (u.includes('?') ? '&' : '?') + 't=' + Date.now(), { signal: AbortSignal.timeout(ms) }); return r.ok ? await r.json() : null; } catch { return null; } };
+const MOVES = [7, 22, 37, 52], clock = d => new Date(d).toLocaleTimeString('en-ZA', { hour: '2-digit', minute: '2-digit' }), day = d => new Date(d).toLocaleDateString('en-ZA', { day: 'numeric', month: 'long', year: 'numeric' }), mins = d => Math.max(0, Math.round((Date.now() - Date.parse(d)) / 6e4)), ago = d => { const m = mins(d); return m < 1 ? 'just now' : m < 60 ? `${m} min ago` : m < 1440 ? `${Math.round(m / 60)} h ago` : day(d); };
+let net = null, now = { at: {}, am: null, cf: null, desk: [] }, pick = null, before = {}, busy = false;
+const OWN = 'scatternet66.com', list = () => [...net.ai.map(s => ({ host: s.host, name: s.name || s.host, id: (s.whole || s).id, full: !!s.whole, live: `https://${s.host}/`, copy: s.whole ? `/${s.host}/` : '' })), ...now.desk.map(s => ({ host: s.name, name: s.title || s.name, id: s.id, full: true, hosted: true, live: '/' + s.name, copy: '' }))];
+const places = () => [...net.places.map(p => ({ name: p.name, key: p.at })), { name: 'Cloudflare', key: 'cf' }, { name: 'Ample', key: 'am' }];
+
+async function look(deep) {
+  if (busy) return; busy = true; for (const b of [$('again'), $('again2')]) { b.disabled = true; b.textContent = 'Checking…'; }
+  net = await get('/net.json') || net; if (!net) { $('head').textContent = navigator.onLine === false ? 'This phone is offline.' : 'No answer yet.'; $('sub').textContent = 'Check the phone’s connection, then tap Check now.'; } else {
+    const [cf, pcs, desk, am, ...git] = await Promise.all([get(CF + 'status'), get(CF + 'nomad/index.json'), get(CF + 'host/open.json'), deep || !now.am ? get('https://scatternet.ample.run/status', 20000) : now.am, ...net.places.map(p => get(p.at + 'index.json'))]);
+    now.cf = cf; now.am = am; now.desk = desk?.sites || now.desk; now.at = Object.fromEntries(net.places.map((p, i) => [p.at, git[i] && git[i].pieces || null])); now.at.cf = pcs?.pieces || null;
+    // A hosted site keeps its pieces on the desk at Cloudflare; Ample keeps a full set of everything and is asked for the chosen site only.
+    for (const s of now.desk) { const ix = await get(`${CF}host/index.json?id=${s.id}`); if (ix?.pieces) now.at.cf = [...now.at.cf || [], ...ix.pieces]; }
+    await reserve(deep); say(); draw(); sites(); facts();
+  }
+  for (const b of [$('again'), $('again2')]) { b.disabled = false; b.textContent = 'Check now'; } busy = false;
+}
+const held = {}; async function reserve(fresh) { const s = list().find(s => s.host === pick) || list()[0]; if (!s) return; pick = s.host; if (fresh || !held[s.id]) { const ix = net.reserve ? await get(`${net.reserve.at}index.json?id=${s.id}`, 20000) : null; held[s.id] = ix?.pieces || (now.am ? [] : null); } }
+
+// what needs attention, in plain words
+function wrong() {
+  const w = [], c = now.cf, a = now.am, seen = { ...a?.sites, ...c?.watch }; delete seen.at;
+  for (const [h, t] of Object.entries(seen)) if (t !== 'fine' && h !== 'quiet') w.push(`${h}: ${t}`);
+  if (!c) w.push('Cloudflare didn’t answer.'); else { if (!c.watch || mins(c.watch.at) > 40) w.push('The watchman at Cloudflare has not looked for a while.'); if (!c.move || mins(c.move.at) > 50) w.push('The pieces have not moved for a while.'); else if (c.move.late_moves > 2) w.push(`Some pieces are ${c.move.late_moves} moves behind.`); if (c.move?.key_until && Date.parse(c.move.key_until) - Date.now() < 30 * 864e5) w.push(`The GitHub key runs out on ${day(c.move.key_until)}.`); }
+  if (!a) w.push('Ample didn’t answer.'); else for (const t of a.needs_attention || []) if (!w.includes(t) && !Object.keys(seen).some(h => t.startsWith(h))) w.push(t);
+  for (const p of net.places) if (!now.at[p.at]) w.push(`The GitHub place ${p.name} didn’t answer.`); return w;
+}
+function say() {
+  const w = wrong(), n = list().length, silent = !now.cf && !now.am && net.places.every(p => !now.at[p.at]);
+  if (silent) { $('head').textContent = 'No answer from any place.'; $('sub').textContent = 'That is most likely this phone’s connection.'; $('issues').replaceChildren(); return; }
+  $('head').textContent = !w.length ? 'Everything is running.' : w.length === 1 ? 'One thing needs attention.' : `${w.length} things need attention.`; $('sub').textContent = `${n} websites, checked ${now.cf?.watch ? ago(now.cf.watch.at) : 'at Ample'}.`; $('issues').replaceChildren(...w.map(t => el('li', { textContent: t })));
+}
+function draw() {
+  const l = list(), s = l.find(s => s.host === pick) || l[0]; if (!s) return; pick = s.host;
+  const chips = l.map(x => { const b = el('button', { textContent: x.host }); b.setAttribute('aria-pressed', x.host === pick); b.onclick = async () => { pick = x.host; draw(); await reserve(); draw(); }; return b; }), old = $('chips').scrollLeft; $('chips').replaceChildren(...chips); $('chips').scrollLeft = old;
+  const ps = places(), had = before[s.id] || null, here = {}, num = f => +f.split('.')[1] + 1, all = new Set(), cards = ps.map(p => { const src = p.key === 'am' ? held[s.id] : now.at[p.key], mine = src ? [...new Set(src.filter(f => f.startsWith(s.id + '.')).map(num))].sort() : null; here[p.key] = mine || []; (mine || []).forEach(n => all.add(n));
+    const bits = el('span', { className: 'bits' }, ...(mine || []).map(n => el('i', { textContent: n, className: had && !had[p.key]?.includes(n) ? 'new' : '' }))), c = el('div', { className: 'p' + (mine?.length ? ' has' : '') + (src ? '' : ' out') }, el('b', { textContent: p.name.replaceAll('.', '\u200b.') }), mine?.length ? bits : el('span', { className: 'bits' }, el('small', { textContent: p.key === 'am' && src === undefined ? 'Asking' : src ? 'None' : 'No answer' }))); if (p.key === 'am') c.append(el('small', { textContent: 'In reserve' })); return c; });
+  before[s.id] = here; $('r1').replaceChildren(...cards.slice(0, net.places.length)); $('r2').replaceChildren(...cards.slice(net.places.length)); $('midname').textContent = s.host; const few = all.size < 2; $('mid').className = few ? 'few' : ''; $('midsay').textContent = few ? 'Too few pieces answered' : s.full ? 'Any 2 pieces rebuild it' : 'Its words, for Claude'; lines(); tick();
+}
+function lines() { const g = $('net').getBoundingClientRect(), svg = $('net').querySelector('svg'), m = $('mid').getBoundingClientRect(), x0 = m.left + m.width / 2 - g.left, y0 = m.top + m.height / 2 - g.top; svg.replaceChildren(...[...document.querySelectorAll('#net .p')].map(p => { const b = p.getBoundingClientRect(), e = document.createElementNS('http://www.w3.org/2000/svg', 'line'), top = b.top < m.top; for (const [k, v] of Object.entries({ x1: b.left + b.width / 2 - g.left, y1: (top ? b.bottom : b.top) - g.top, x2: x0, y2: y0 })) e.setAttribute(k, v); if (p.classList.contains('has')) e.setAttribute('class', 'on'); return e; })); }
+function tick() { if (!net) return; const s = list().find(s => s.host === pick); if (s?.hosted) { $('next').textContent = 'A hosted site stays at Cloudflare, with a full set at Ample.'; return; } const d = new Date(), m = d.getMinutes() + d.getSeconds() / 60, to = Math.ceil((MOVES.find(x => x > m) ?? MOVES[0] + 60) - m), last = now.cf?.move?.at; $('next').textContent = `${last ? `Last move ${ago(last)}. ` : ''}The next one starts in about ${to} min.`; }
+function sites() {
+  const seen = { ...now.am?.sites, ...now.cf?.watch }; $('sites').replaceChildren(...[...list(), { host: OWN, name: 'Your own front page', live: '/' }].map(s => { const t = s.hosted ? 'fine' : seen[s.host], good = t === 'fine';
+    return el('li', {}, el('b', { textContent: s.name === s.host ? s.host : s.name }), el('div', { className: 'st' }, el('span', { className: 'dot' + (good ? '' : t ? ' off' : ' un') }), el('span', { textContent: `${s.host} · ${s.hosted ? 'Hosted here' : good ? 'Up' : t || 'Not watched'}` })), el('div', { className: 'row' }, el('a', { className: 'btn', href: s.live, target: '_blank', rel: 'noopener', textContent: 'Open' }), ...(s.copy ? [el('a', { className: 'btn quiet', href: s.copy, target: '_blank', rel: 'noopener', textContent: 'Open copy' })] : []))); }));
+}
+const fill = (id, rows) => $(id).replaceChildren(...rows.map(([a, b]) => el('div', {}, el('dt', { textContent: a }), el('dd', { textContent: b }))));
+function facts() {
+  const c = now.cf, a = now.am, up = net.places.filter(p => now.at[p.at]).length;
+  fill('f-git', [['Places that answer', `${up} of ${net.places.length}`], ['Last move', c?.move ? ago(c.move.at) : 'Unknown'], ['Key works until', c?.move?.key_until ? day(c.move.key_until) : 'Unknown']]);
+  fill('f-cf', c ? [['State', 'Up'], ['Pieces of your own sites', String(c.move?.pieces ?? 'Unknown')], ['Hosted websites', String(now.desk.length)], ['Websites checked', c.watch ? ago(c.watch.at) : 'Unknown']] : [['State', 'No answer']]);
+  fill('f-am', a ? [['State', 'Up'], ['Pieces', String((a.devices || []).reduce((n, d) => n + d.pieces, 0))], ['Websites checked', Date.parse(a.sites_checked) ? clock(a.sites_checked) : 'Not yet']] : [['State', 'No answer']]);
+}
+const PAGES = { host: ['/host/', 'Host a website'], open: ['/', 'Open a website with its code'] };
+function show(v) { for (const e of document.querySelectorAll('.view')) e.hidden = e.id !== 'v-' + v; for (const b of document.querySelectorAll('nav button')) b.dataset.v === v ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'); if (PAGES[v] && !$('v-' + v).firstChild) { const f = el('iframe', { src: PAGES[v][0], title: PAGES[v][1] }); f.allow = 'clipboard-write; web-share'; $('v-' + v).append(f); } if (v === 'home' && net) lines(); try { history.replaceState(null, '', v === 'home' ? location.pathname : '#' + v); } catch {} }
+for (const b of document.querySelectorAll('nav button')) b.onclick = () => show(b.dataset.v); $('again').onclick = $('again2').onclick = () => look(true);
+let ask = null; addEventListener('beforeinstallprompt', e => { e.preventDefault(); ask = e; $('install').hidden = false; $('keepsay').textContent = 'It gets its own icon and opens without the browser bar.'; }); $('install').onclick = async () => { ask?.prompt(); const r = await ask?.userChoice; if (r?.outcome === 'accepted') $('keep').hidden = true; }; addEventListener('appinstalled', () => { $('keep').hidden = true; }); if (matchMedia('(display-mode: standalone)').matches || navigator.standalone) $('keep').hidden = true;
+new ResizeObserver(() => net && lines()).observe($('net')); setInterval(tick, 5000); setInterval(() => { if (!document.hidden) look(false); }, 60000); document.addEventListener('visibilitychange', () => { if (!document.hidden && net) look(false); });
+const first = location.hash.slice(1); if (['sites', 'host', 'open', 'places'].includes(first)) show(first); look(true);
+}</script></body></html>
