@@ -5,7 +5,7 @@ name: Program test
 on:
   workflow_dispatch:
     inputs:
-      part: { description: What to test, type: choice, options: [everything, old network, two servers], default: everything }
+      part: { description: What to test, type: choice, options: [everything, old network, two servers, whole site on the old network], default: everything }
 permissions:
   contents: read
 jobs:
@@ -19,7 +19,7 @@ jobs:
       - run: node program/test-ring.mjs
       - run: node program/test.mjs
   server:
-    if: inputs.part != 'two servers'
+    if: inputs.part == 'everything' || inputs.part == 'old network'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     outputs: { public: "${{ steps.go.outputs.public }}" }
@@ -63,7 +63,7 @@ jobs:
           docker restart box >/dev/null; sleep 12; docker exec box curl -s http://localhost/status | head -c 200
   # Two rented servers that set themselves up from a pasted start text. The second is locked like Oracle's: only port 22 is open.
   two:
-    if: inputs.part != 'old network'
+    if: inputs.part == 'everything' || inputs.part == 'two servers'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -97,3 +97,20 @@ jobs:
           node scatter66.mjs map "$PUBLIC"
           node scatter66.mjs read bje66.com "$PUBLIC"
           node scatter66.mjs read saffricon.com "$PUBLIC"
+  # One whole website as small notes on the real old network, once, under a throw-away key. Another machine fetches it with only the public key.
+  siteput:
+    if: inputs.part == 'whole site on the old network'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs: { key: "${{ steps.go.outputs.key }}", mark: "${{ steps.go.outputs.mark }}" }
+    steps:
+      - uses: actions/checkout@v6
+      - id: go
+        run: node program/test-oldnet-site.mjs put
+  siteget:
+    needs: siteput
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+      - run: node program/test-oldnet-site.mjs get "${{ needs.siteput.outputs.key }}:${{ needs.siteput.outputs.mark }}"
